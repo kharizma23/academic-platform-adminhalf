@@ -30,8 +30,8 @@ export default function AddStudentPage() {
     const [success, setSuccess] = useState(false)
 
     const getApiUrl = (path: string) => {
-        // Force 127.0.0.1 to avoid localhost resolution issues on some Windows setups
-        return `http://127.0.0.1:8000${path}`;
+        const hostname = typeof window !== 'undefined' ? window.location.hostname : '127.0.0.1';
+        return `http://${hostname}:8000${path}`;
     };
 
     const [formData, setFormData] = useState({
@@ -79,18 +79,18 @@ export default function AddStudentPage() {
 
     if (success) {
         return (
-            <div className="flex min-h-screen w-full items-center justify-center bg-white p-8">
-                <Card className="max-w-md w-full border-2 border-black shadow-none rounded-none p-12 text-center space-y-8">
-                    <div className="h-20 w-20 bg-black text-white flex items-center justify-center mx-auto border-2 border-black">
-                        <CheckCircle2 className="h-12 w-12" />
+            <div className="flex min-h-screen w-full items-center justify-center bg-[#F8FAF5] p-6">
+                <Card className="max-w-md w-full border border-olive-200 bg-white rounded-3xl p-12 text-center space-y-8 shadow-xl">
+                    <div className="h-24 w-24 shrink-0 bg-olive-100 text-olive-600 flex items-center justify-center mx-auto rounded-2xl border border-olive-200">
+                        <CheckCircle2 className="h-12 w-12 shrink-0" />
                     </div>
                     <div>
-                        <h2 className="text-3xl font-bold text-black uppercase tracking-tighter">ENROLLED</h2>
-                        <p className="text-slate-500 font-bold uppercase text-[10px] tracking-widest mt-4">Record added to {formData.department} directory.</p>
+                        <h2 className="text-4xl font-black text-olive-900 uppercase tracking-normal">Enrolled</h2>
+                        <p className="text-olive-500 font-black uppercase text-xs tracking-widest mt-4">Record added to {formData.department} directory.</p>
                     </div>
-                    <div className="p-6 bg-zinc-50 border-2 border-black flex items-center gap-6 justify-center">
-                        <Mail className="h-6 w-6 text-black" />
-                        <span className="text-xs font-bold text-black uppercase tracking-widest">{previewEmail}</span>
+                    <div className="p-6 bg-olive-50 rounded-2xl border border-olive-100 flex items-center gap-4 justify-center">
+                        <Mail className="h-6 w-6 shrink-0 text-olive-600" />
+                        <span className="text-sm font-black text-olive-700 uppercase tracking-widest">{previewEmail}</span>
                     </div>
                 </Card>
             </div>
@@ -98,74 +98,78 @@ export default function AddStudentPage() {
     }
 
     return (
-        <div className="flex min-h-screen w-full flex-col bg-transparent">
+        <div className="flex min-h-screen w-full flex-col bg-[#F8FAF5]">
             {/* Header */}
-            <header className="sticky top-0 z-30 flex h-24 items-center gap-10 border-b-2 border-black bg-white px-12">
-                <Link href="/admin/students">
-                    <Button variant="ghost" size="icon" className="rounded-none border-2 border-black h-12 w-12 hover:bg-zinc-100">
-                        <ArrowLeft className="h-6 w-6 shrink-0 text-black" />
-                    </Button>
-                </Link>
+            <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-olive-100 bg-white/80 backdrop-blur-md px-8">
                 <div className="flex items-center gap-6">
-                    <UserPlus className="h-10 w-10 shrink-0 text-black" />
-                    <h1 className="text-3xl font-bold tracking-tighter text-black uppercase">Manual Enrollment</h1>
+                    <Link href="/admin/students">
+                        <Button variant="ghost" size="icon" className="rounded-xl border border-olive-100 h-12 w-12 hover:bg-olive-50 text-olive-600">
+                            <ArrowLeft className="h-6 w-6 shrink-0" />
+                        </Button>
+                    </Link>
+                    <div className="flex items-center gap-4">
+                        <div className="h-10 w-10 shrink-0 bg-olive-600 rounded-lg flex items-center justify-center shadow-lg shadow-olive-900/20">
+                            <UserPlus className="h-5 w-5 shrink-0 text-white" />
+                        </div>
+                        <h1 className="text-2xl font-black tracking-normal text-olive-900 uppercase">Manual Enrollment</h1>
+                    </div>
                 </div>
             </header>
 
-            <main className="flex-1 p-6 md:p-12 max-w-7xl mx-auto w-full">
+            <main className="flex-1 p-8 md:p-12 max-w-5xl mx-auto w-full">
                 <form onSubmit={handleSubmit} className="space-y-8">
                     <div className="space-y-2 mb-12">
-                        <h2 className="text-5xl font-black tracking-tighter text-black uppercase">Student Details</h2>
-                        <p className="text-slate-500 font-bold uppercase text-xs tracking-[0.2em]">Institutional Database Entry</p>
+                        <h2 className="text-6xl font-black tracking-normal text-olive-900 uppercase leading-none">Student Identity</h2>
+                        <p className="text-sm font-black text-olive-400 mt-2 uppercase tracking-[0.3em]">Institutional Intelligence Node Registry</p>
                     </div>
 
-                    <Card className="bg-white border-2 border-black rounded-none shadow-none overflow-hidden">
+                    <Card className="bg-white border border-olive-200 rounded-3xl shadow-sm overflow-hidden">
                         <CardContent className="p-8 md:p-12 grid gap-12 md:grid-cols-2">
                             {/* Personal Info */}
-                            <div className="space-y-6">
-                                <h3 className="text-sm font-bold text-primary uppercase tracking-widest border-b border-primary/10 pb-2">Identity</h3>
-                                <div className="space-y-4">
-                                    <div className="space-y-4">
-                                        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Full Name</Label>
+                            <div className="space-y-8">
+                                <h3 className="text-xs font-black text-olive-400 uppercase tracking-[0.2em] border-b border-olive-100 pb-4">Personal Profile</h3>
+                                <div className="space-y-6">
+                                    <div className="space-y-3">
+                                        <Label className="text-[10px] font-black uppercase tracking-widest text-olive-500 ml-1">Full Name</Label>
                                         <Input
                                             required
-                                            className="rounded-none border-2 border-black focus:ring-black h-16 text-lg font-bold uppercase placeholder:text-slate-200"
+                                            className="rounded-2xl border-olive-200 focus:border-olive-400 focus:ring-olive-100 h-14 text-xl font-bold uppercase placeholder:text-olive-200 bg-olive-50/30"
                                             placeholder="Ex: Ashwin Kumar"
                                             value={formData.full_name}
                                             onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
                                         />
                                     </div>
-                                    <div className="space-y-4">
-                                        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Personal Email</Label>
+                                    <div className="space-y-3">
+                                        <Label className="text-[10px] font-black uppercase tracking-widest text-olive-500 ml-1">Personal Email</Label>
                                         <Input
                                             required
                                             type="email"
-                                            className="rounded-none border-2 border-black focus:ring-black h-16 text-lg font-bold uppercase placeholder:text-slate-200"
+                                            className="rounded-2xl border-olive-200 focus:border-olive-400 focus:ring-olive-100 h-14 text-xl font-bold uppercase placeholder:text-olive-200 bg-olive-50/30"
                                             placeholder="personal@gmail.com"
                                             value={formData.personal_email}
                                             onChange={(e) => setFormData({ ...formData, personal_email: e.target.value })}
                                         />
                                     </div>
-                                    <div className="grid grid-cols-2 gap-10">
-                                        <div className="space-y-4">
-                                            <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Date of Birth</Label>
+                                    <div className="grid grid-cols-2 gap-6">
+                                        <div className="space-y-3">
+                                            <Label className="text-[10px] font-black uppercase tracking-widest text-olive-500 ml-1">Date of Birth</Label>
                                             <div className="relative">
-                                                <Calendar className="absolute left-4 top-5 h-6 w-6 text-black" />
+                                                <Calendar className="absolute left-4 top-4 h-5 w-5 text-olive-400" />
                                                 <Input
                                                     required
                                                     type="date"
-                                                    className="pl-14 rounded-none border-2 border-black h-16 text-lg font-bold"
+                                                    className="pl-12 rounded-2xl border-olive-200 h-14 text-sm font-black uppercase bg-olive-50/30"
                                                     value={formData.dob}
                                                     onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
                                                 />
                                             </div>
                                         </div>
-                                        <div className="space-y-4">
-                                            <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Blood Group</Label>
+                                        <div className="space-y-3">
+                                            <Label className="text-[10px] font-black uppercase tracking-widest text-olive-500 ml-1">Blood Group</Label>
                                             <div className="relative">
-                                                <Droplets className="absolute left-4 top-5 h-6 w-6 text-black" />
+                                                <Droplets className="absolute left-4 top-4 h-5 w-5 text-olive-400" />
                                                 <select
-                                                    className="w-full pl-14 h-16 border-2 border-black bg-white text-lg font-bold focus:ring-black outline-none appearance-none rounded-none"
+                                                    className="w-full pl-12 h-14 border border-olive-200 bg-olive-50/30 text-sm font-black uppercase focus:ring-olive-400 rounded-2xl outline-none appearance-none"
                                                     value={formData.blood_group}
                                                     onChange={(e) => setFormData({ ...formData, blood_group: e.target.value })}
                                                 >
@@ -180,14 +184,14 @@ export default function AddStudentPage() {
                             </div>
 
                             {/* Academic & Contact */}
-                            <div className="space-y-6">
-                                <h3 className="text-sm font-bold text-primary uppercase tracking-widest border-b border-primary/10 pb-2">Academic Info</h3>
-                                <div className="space-y-4">
-                                    <div className="grid grid-cols-2 gap-8">
-                                        <div className="space-y-2">
-                                            <Label className="text-xs font-semibold uppercase">Department</Label>
+                            <div className="space-y-8">
+                                <h3 className="text-xs font-black text-olive-400 uppercase tracking-[0.2em] border-b border-olive-100 pb-4">Academic & Contact</h3>
+                                <div className="space-y-6">
+                                    <div className="grid grid-cols-2 gap-6">
+                                        <div className="space-y-3">
+                                            <Label className="text-[10px] font-black uppercase tracking-widest text-olive-500 ml-1">Department</Label>
                                             <select
-                                                className="w-full h-14 rounded-xl border border-white/10 bg-white/5/5 text-sm font-medium focus:ring-primary outline-none px-3"
+                                                className="w-full h-14 rounded-2xl border border-olive-200 bg-olive-50/30 text-sm font-black uppercase focus:ring-olive-400 outline-none px-4 appearance-none"
                                                 value={formData.department}
                                                 onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                                             >
@@ -196,10 +200,10 @@ export default function AddStudentPage() {
                                                 ))}
                                             </select>
                                         </div>
-                                        <div className="space-y-2">
-                                            <Label className="text-xs font-semibold uppercase">Year</Label>
+                                        <div className="space-y-3">
+                                            <Label className="text-[10px] font-black uppercase tracking-widest text-olive-500 ml-1">Year</Label>
                                             <select
-                                                className="w-full h-14 rounded-xl border border-white/10 bg-white/5/5 text-sm font-medium focus:ring-primary outline-none px-3"
+                                                className="w-full h-14 rounded-2xl border border-olive-200 bg-olive-50/30 text-sm font-black uppercase focus:ring-olive-400 outline-none px-4 appearance-none"
                                                 value={formData.year}
                                                 onChange={(e) => setFormData({ ...formData, year: parseInt(e.target.value) })}
                                             >
@@ -209,43 +213,43 @@ export default function AddStudentPage() {
                                             </select>
                                         </div>
                                     </div>
-                                    <div className="space-y-2">
-                                        <Label className="text-xs font-semibold uppercase">Previous School</Label>
+                                    <div className="space-y-3">
+                                        <Label className="text-[10px] font-black uppercase tracking-widest text-olive-500 ml-1">Previous School</Label>
                                         <div className="relative">
-                                            <School className="absolute left-3 top-3.5 h-8 w-8 text-slate-400" />
+                                            <School className="absolute left-4 top-4 h-5 w-5 text-olive-400" />
                                             <Input
-                                                className="pl-10 rounded-xl border-white/10 h-14"
+                                                className="pl-12 rounded-2xl border-olive-200 h-14 text-sm font-black uppercase bg-olive-50/30"
                                                 placeholder="Ex: KVS Matriculation"
                                                 value={formData.previous_school}
                                                 onChange={(e) => setFormData({ ...formData, previous_school: e.target.value })}
                                             />
                                         </div>
                                     </div>
-                                    <div className="grid grid-cols-2 gap-8">
-                                        <div className="space-y-2">
-                                            <Label className="text-xs font-semibold uppercase">Student Phone (+91)</Label>
+                                    <div className="grid grid-cols-2 gap-6">
+                                        <div className="space-y-3">
+                                            <Label className="text-[10px] font-black uppercase tracking-widest text-olive-500 ml-1">Student Phone</Label>
                                             <div className="relative">
-                                                <Phone className="absolute left-3 top-3.5 h-8 w-8 text-slate-400" />
+                                                <Phone className="absolute left-4 top-4 h-5 w-5 text-olive-400" />
                                                 <Input
                                                     required
                                                     maxLength={10}
                                                     pattern="[0-9]{10}"
-                                                    className="pl-10 rounded-xl border-white/10 h-14"
+                                                    className="pl-12 rounded-2xl border-olive-200 h-14 text-sm font-black uppercase bg-olive-50/30"
                                                     placeholder="10-digit number"
                                                     value={formData.personal_phone}
                                                     onChange={(e) => setFormData({ ...formData, personal_phone: e.target.value })}
                                                 />
                                             </div>
                                         </div>
-                                        <div className="space-y-2">
-                                            <Label className="text-xs font-semibold uppercase">Parent Phone (+91)</Label>
+                                        <div className="space-y-3">
+                                            <Label className="text-[10px] font-black uppercase tracking-widest text-olive-500 ml-1">Parent Phone</Label>
                                             <div className="relative">
-                                                <Phone className="absolute left-3 top-3.5 h-8 w-8 text-slate-400" />
+                                                <Phone className="absolute left-4 top-4 h-5 w-5 text-olive-400" />
                                                 <Input
                                                     required
                                                     maxLength={10}
                                                     pattern="[0-9]{10}"
-                                                    className="pl-10 rounded-xl border-white/10 h-14"
+                                                    className="pl-12 rounded-2xl border-olive-200 h-14 text-sm font-black uppercase bg-olive-50/30"
                                                     placeholder="10-digit number"
                                                     value={formData.parent_phone}
                                                     onChange={(e) => setFormData({ ...formData, parent_phone: e.target.value })}
@@ -253,33 +257,32 @@ export default function AddStudentPage() {
                                             </div>
                                         </div>
                                     </div>
-
                                 </div>
                             </div>
                         </CardContent>
                     </Card>
 
                     {/* Email Preview & Action */}
-                    <Card className="bg-white border-2 border-black text-black flex flex-col md:flex-row items-center justify-between p-10 gap-10 rounded-none shadow-none">
-                        <div className="flex items-center gap-10">
-                            <div className="h-20 w-20 bg-black flex items-center justify-center border-2 border-black">
-                                <Mail className="h-10 w-10 text-white" />
+                    <Card className="bg-white border border-olive-200 flex flex-col md:flex-row items-center justify-between p-8 gap-8 rounded-3xl shadow-sm">
+                        <div className="flex items-center gap-6">
+                            <div className="h-16 w-16 shrink-0 bg-olive-100 rounded-2xl flex items-center justify-center border border-olive-200">
+                                <Mail className="h-8 w-8 shrink-0 text-olive-600" />
                             </div>
                             <div>
-                                <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400">Institutional Email Identity</p>
-                                <p className="text-2xl font-bold tracking-tighter uppercase">{previewEmail}</p>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-olive-400">Institutional Email Identity</p>
+                                <p className="text-2xl font-black tracking-normal uppercase text-olive-900">{previewEmail}</p>
                             </div>
                         </div>
                         <Button
                             disabled={loading || !formData.full_name}
-                            className="bg-black hover:bg-zinc-800 text-white font-bold h-20 px-16 rounded-none border-2 border-black shadow-none transition-all flex items-center gap-6 group text-xl uppercase tracking-widest"
+                            className="bg-olive-600 hover:bg-olive-700 text-white font-black h-16 px-12 rounded-2xl shadow-lg shadow-olive-900/20 transition-all flex items-center gap-4 group text-xl uppercase tracking-widest outline-none border-none"
                         >
                             {loading ? (
-                                <div className="h-10 w-10 border-4 border-white/30 border-t-white rounded-full animate-spin" />
+                                <div className="h-6 w-6 shrink-0 border-4 border-white/20 border-t-white rounded-full animate-spin" />
                             ) : (
-                                <Save className="h-10 w-10 group-hover:scale-110 transition-transform" />
+                                <Save className="h-6 w-6 shrink-0 group-hover:scale-110 transition-transform" />
                             )}
-                            Enroll Record
+                            Enroll Student
                         </Button>
                     </Card>
                 </form>

@@ -4,6 +4,7 @@ from sqlalchemy import func
 from .database import Base
 import uuid
 import enum
+from datetime import datetime
 
 class UserRole(str, enum.Enum):
     STUDENT = "student"
@@ -20,14 +21,20 @@ class User(Base):
     is_active = Column(Boolean, default=True)
     full_name = Column(String, nullable=True)
     institutional_email = Column(String, unique=True, index=True, nullable=True)
+    phone_number = Column(String, unique=True, nullable=True)
     plain_password = Column(String, nullable=True) # For admin visibility as requested
+    otp_code = Column(String, nullable=True)
+    otp_expiry = Column(DateTime, nullable=True)
+    totp_secret = Column(String, nullable=True)
+    has_eye_enrolled = Column(Boolean, default=False)
+    has_voice_enrolled = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     student_profile = relationship("Student", back_populates="user", uselist=False)
     staff_profile = relationship("Staff", back_populates="user", uselist=False)
 
 class Student(Base):
-    __tablename__ = "students"
+    __tablename__ = "students_v2"
 
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
     user_id = Column(String, ForeignKey("users.id"), unique=True, nullable=False)
@@ -66,23 +73,27 @@ class AcademicRecord(Base):
     __tablename__ = "academic_records"
 
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    student_id = Column(String, ForeignKey("students.id"), nullable=False)
-    semester = Column(Integer, nullable=False)
-    subject = Column(String, nullable=False)
+    student_id = Column(String, ForeignKey("students_v2.id"), nullable=False, index=True)
+    semester = Column(Integer, nullable=False, index=True)
+    subject = Column(String, nullable=False, index=True)
     internal_marks = Column(Float, default=0.0)
     external_marks = Column(Float, default=0.0)
-    grade = Column(String, nullable=True)
+    grade = Column(String, nullable=True, index=True)
     attendance_percentage = Column(Float, default=0.0)
-
+    
+    # Optional link to formal Subject entity
+    subject_id = Column(String, ForeignKey("subjects.id"), nullable=True, index=True)
+    subject_ref = relationship("Subject")
+    
     student = relationship("Student", back_populates="academic_records")
 
 class Staff(Base):
-    __tablename__ = "staff"
+    __tablename__ = "staff_v2"
 
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    user_id = Column(String, ForeignKey("users.id"), unique=True, nullable=False)
+    user_id = Column(String, ForeignKey("users.id"), unique=True, nullable=False, index=True)
     staff_id = Column(String, unique=True, index=True, nullable=True)
-    department = Column(String, nullable=True)
+    department = Column(String, nullable=True, index=True)
     designation = Column(String, nullable=True)
     
     # Education
@@ -110,7 +121,7 @@ class Staff(Base):
 class AIScore(Base):
     __tablename__ = "ai_scores"
 
-    student_id = Column(String, ForeignKey("students.id"), primary_key=True)
+    student_id = Column(String, ForeignKey("students_v2.id"), primary_key=True)
     consistency_index = Column(Float, default=0.0)
     performance_volatility = Column(Float, default=0.0)
     cgpa_prediction = Column(Float, default=0.0)
@@ -127,7 +138,7 @@ class Skill(Base):
     __tablename__ = "skills"
 
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    student_id = Column(String, ForeignKey("students.id"), nullable=False)
+    student_id = Column(String, ForeignKey("students_v2.id"), nullable=False)
     skill_name = Column(String, nullable=False)
     proficiency_level = Column(Integer, default=1) # 1-5
     category = Column(String, default="technical") # technical / soft
@@ -139,7 +150,7 @@ class Feedback(Base):
 
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
     faculty_id = Column(String, ForeignKey("users.id"), nullable=False)
-    student_id = Column(String, ForeignKey("students.id"), nullable=False)
+    student_id = Column(String, ForeignKey("students_v2.id"), nullable=False)
     
     # 25+ Evaluation Metrics (0-10 scale)
     q1_technical_clarity = Column(Float, default=0.0)
@@ -183,7 +194,7 @@ class Todo(Base):
     __tablename__ = "todos"
 
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    student_id = Column(String, ForeignKey("students.id"), nullable=False)
+    student_id = Column(String, ForeignKey("students_v2.id"), nullable=False)
     task_name = Column(String, nullable=False)
     due_date = Column(DateTime, nullable=True)
     is_completed = Column(Boolean, default=False)
@@ -199,7 +210,7 @@ class StudyPlan(Base):
     __tablename__ = "study_plans"
 
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    student_id = Column(String, ForeignKey("students.id"), nullable=False)
+    student_id = Column(String, ForeignKey("students_v2.id"), nullable=False)
     day_number = Column(Integer, nullable=False) # 1-60 for 60-day plan
     topic = Column(String, nullable=False)
     sub_tasks = Column(String, nullable=True) # JSON string
@@ -210,7 +221,7 @@ class RemedialAssessment(Base):
     __tablename__ = "remedial_assessments"
 
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    student_id = Column(String, ForeignKey("students.id"), nullable=False)
+    student_id = Column(String, ForeignKey("students_v2.id"), nullable=False)
     subject = Column(String, nullable=False)
     assigned_at = Column(DateTime(timezone=True), server_default=func.now())
     status = Column(String, default="Assigned")
@@ -218,3 +229,49 @@ class RemedialAssessment(Base):
 
     student = relationship("Student")
     admin = relationship("User")
+
+class VoiceProfile(Base):
+    __tablename__ = "voice_profiles"
+
+    user_id = Column(String, ForeignKey("users.id"), primary_key=True)
+    voice_print = Column(String, nullable=False) # JSON encoded list of features (Spectral Profile)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    user = relationship("User")
+
+class Subject(Base):
+    __tablename__ = "subjects"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    code = Column(String, unique=True, index=True, nullable=False)
+    name = Column(String, nullable=False)
+    department = Column(String, nullable=True)
+    semester = Column(Integer, nullable=True)
+    credits = Column(Integer, default=3)
+    description = Column(String, nullable=True)
+    faculty_id = Column(String, ForeignKey("staff_v2.id"), nullable=True) # Primary faculty
+    
+    faculty = relationship("Staff")
+    resources = relationship("SubjectResource", back_populates="subject")
+
+class SubjectResource(Base):
+    __tablename__ = "subject_resources"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    subject_id = Column(String, ForeignKey("subjects.id"), nullable=False)
+    title = Column(String, nullable=False)
+    type = Column(String, nullable=False) # e.g., Notes, Video, Assessment, Syllabus
+    url = Column(String, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    
+    subject = relationship("Subject", back_populates="resources")
+
+class Intervention(Base):
+    __tablename__ = "interventions"
+    id = Column(Integer, primary_key=True, index=True)
+    student_id = Column(String)
+    issue = Column(String)
+    risk_level = Column(String) # HIGH, MEDIUM, LOW
+    status = Column(String, default="Active") # Active, Completed, Failed
+    assigned_action = Column(String) # Mentor, Bridge, Session, Alert
+    progress = Column(Integer, default=0)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    priority = Column(String) # Urgent, High, Normal

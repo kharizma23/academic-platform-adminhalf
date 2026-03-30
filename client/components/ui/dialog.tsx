@@ -33,34 +33,34 @@ export function Dialog({ isOpen, onClose, children, title, description, classNam
     return (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-14">
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={onClose}
-                        className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"
+                        className="fixed inset-0 bg-slate-900/30 backdrop-blur-sm"
                     />
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 20 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 20 }}
                         className={cn(
-                            "relative w-full max-w-2xl bg-[#1C1F26] border border-white/10 rounded-3xl shadow-2xl shadow-indigo-500/10 overflow-hidden",
+                            "relative w-full max-w-none bg-white border-2 border-olive-200 rounded-3xl shadow-2xl shadow-olive-500/20 overflow-hidden",
                             className
                         )}
                     >
-                        <div className="p-8">
-                            <div className="flex items-center justify-between mb-6 border-b border-white/5 pb-4">
+                        <div className="p-20">
+                            <div className="flex items-center justify-between mb-6 border-b border-olive-200 pb-4">
                                 <div>
-                                    {title && <h2 className="text-2xl font-bold text-white tracking-tight leading-tight">{title}</h2>}
-                                    {description && <p className="text-sm font-medium text-slate-400 mt-2">{description}</p>}
+                                    {title && <h2 className="text-4xl font-bold text-olive-900 tracking-tight leading-tight">{title}</h2>}
+                                    {description && <p className="text-lg font-medium text-olive-700 mt-2">{description}</p>}
                                 </div>
                                 <button
                                     onClick={onClose}
-                                    className="p-2 rounded-xl hover:bg-white/10 text-slate-500 hover:text-white transition-colors"
+                                    className="p-2 rounded-xl hover:bg-olive-100 text-olive-600 hover:text-olive-800 transition-colors"
                                 >
-                                    <X className="h-8 w-8 shrink-0" />
+                                    <X className="h-16 w-16 shrink-0 shrink-0" />
                                 </button>
                             </div>
                             <div className="max-h-[70vh] overflow-y-auto pr-2 custom-scrollbar">

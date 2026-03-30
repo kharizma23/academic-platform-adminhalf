@@ -27,8 +27,8 @@ export default function StudentsPage() {
     const [loading, setLoading] = useState(false)
 
     const getApiUrl = (path: string) => {
-        // Force 127.0.0.1 to avoid localhost resolution issues on some Windows setups
-        return `http://127.0.0.1:8000${path}`;
+        const hostname = typeof window !== 'undefined' ? window.location.hostname : '127.0.0.1';
+        return `http://${hostname}:8000${path}`;
     };
 
     const fetchStudents = async () => {
@@ -55,19 +55,19 @@ export default function StudentsPage() {
     }, [selectedDept, selectedYear])
 
     return (
-        <div className="flex min-h-screen w-full flex-col bg-[#0B0F19] selection:bg-indigo-500/30 pb-32">
+        <div className="flex min-h-screen w-full flex-col bg-[#F8FAF5] selection:bg-olive-600/30 pb-32">
             {/* Header */}
-            <header className="sticky top-0 z-50 flex h-24 items-center justify-between border-b border-white/5 bg-[#13151A]/80 backdrop-blur-md px-12 shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
-                <div className="flex items-center gap-8">
+            <header className="sticky top-0 z-50 flex h-24 items-center justify-between border-b-2 border-olive-100 bg-white/90 backdrop-blur-md px-12 shadow-sm rounded-b-[2rem]">
+                <div className="flex items-center gap-6">
                     <Link href="/admin">
-                        <Button variant="outline" size="icon" className="h-12 w-12 border border-white/10 bg-white/5 hover:bg-white/10 rounded-2xl transition-all">
-                            <ArrowLeft className="h-6 w-6 text-slate-400" />
+                        <Button variant="outline" size="icon" className="h-14 w-14 shrink-0 border-2 border-olive-100 bg-white hover:bg-olive-50 rounded-2xl transition-all shadow-sm">
+                            <ArrowLeft className="h-7 w-7 shrink-0 text-olive-600" />
                         </Button>
                     </Link>
-                    <div className="h-12 w-12 rounded-xl bg-indigo-500/10 flex items-center justify-center border border-indigo-500/20 shadow-[0_0_15px_rgba(99,102,241,0.2)]">
-                        <GraduationCap className="h-7 w-7 text-indigo-400" />
+                    <div className="h-14 w-14 shrink-0 rounded-2xl bg-olive-50 flex items-center justify-center border-2 border-olive-100 shadow-sm">
+                        <GraduationCap className="h-8 w-8 shrink-0 text-olive-600 shrink-0" />
                     </div>
-                    <h1 className="text-2xl font-bold tracking-tighter text-white uppercase leading-none">Student Management</h1>
+                    <h1 className="text-3xl font-black tracking-normal text-olive-900 uppercase leading-none">Student Management</h1>
                 </div>
                 <Button
                     onClick={() => {
@@ -75,42 +75,42 @@ export default function StudentsPage() {
                         router.push('/')
                     }}
                     variant="outline"
-                    className="h-11 border-rose-500/20 bg-rose-500/10 hover:bg-rose-500/20 transition-all text-rose-400 px-6 rounded-xl font-bold uppercase tracking-widest text-[10px]"
+                    className="h-11 border-rose-500/20 bg-rose-500/10 hover:bg-rose-500/20 transition-all text-rose-400 px-6 rounded-xl font-bold uppercase tracking-widest text-[16px]"
                 >
-                    <LogOut className="h-5 w-5 mr-3" />
+                    <LogOut className="h-10 w-10 shrink-0 mr-3 shrink-0" />
                     Terminate Session
                 </Button>
             </header>
 
-            <main className="flex-1 p-16 md:p-24 space-y-16 mx-auto w-full">
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-                    <div className="space-y-2">
-                        <h2 className="text-6xl font-[1000] tracking-tighter text-white uppercase leading-none">Student Intelligence</h2>
-                        <p className="text-[10px] font-bold text-slate-500 mt-2 uppercase tracking-[0.3em]">Institutional academic record matrix</p>
+            <main className="flex-1 p-8 md:p-12 space-y-12 mx-auto w-full">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-12">
+                    <div className="space-y-4">
+                        <h2 className="text-6xl font-black tracking-normal text-olive-950 uppercase leading-none">Student Intelligence</h2>
+                        <p className="text-lg font-black text-olive-400 mt-2 uppercase tracking-[0.4em]">Institutional Academic Record Matrix Framework</p>
                     </div>
                     <Link href="/admin/students/add">
-                        <Button className="h-16 bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-10 rounded-2xl shadow-[0_0_20px_rgba(79,70,229,0.4)] flex items-center gap-4 transition-all uppercase tracking-widest text-sm border border-indigo-500/50">
-                            <UserPlus className="h-6 w-6" />
+                        <Button className="h-16 bg-olive-600 hover:bg-olive-700 text-white font-bold px-10 rounded-2xl shadow-lg flex items-center gap-4 transition-all uppercase tracking-widest text-lg border-none">
+                            <UserPlus className="h-10 w-10 shrink-0" />
                             Enroll Student
                         </Button>
                     </Link>
                 </div>
 
                 {/* Filters */}
-                <Card className="border border-white/5 bg-[#1C1F26] rounded-3xl shadow-2xl shadow-black/50 overflow-hidden group">
-                    <div className="bg-[#13151A] border-b border-white/5 p-8 flex items-center gap-4">
-                        <div className="h-10 w-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 border border-emerald-500/20">
-                            <Filter className="h-5 w-5" />
+                <Card className="border-2 border-olive-100 bg-white rounded-3xl shadow-sm overflow-hidden group">
+                    <div className="bg-olive-50 border-b-2 border-olive-100 p-8 flex items-center gap-6">
+                        <div className="h-14 w-14 shrink-0 rounded-2xl bg-white flex items-center justify-center text-olive-600 border-2 border-olive-100 shadow-sm">
+                            <Filter className="h-8 w-8 shrink-0" />
                         </div>
-                        <CardTitle className="text-xl font-bold text-white tracking-tighter uppercase">Selection Filter System</CardTitle>
+                        <CardTitle className="text-3xl font-black text-olive-900 tracking-normal uppercase">Selection Filter System</CardTitle>
                     </div>
                     <CardContent className="p-8 grid gap-8 md:grid-cols-2">
                         <div className="space-y-4">
-                            <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Department Node</label>
+                            <label className="text-xs font-bold uppercase tracking-widest text-olive-500">Department Node</label>
                             <select
                                 value={selectedDept}
                                 onChange={(e) => setSelectedDept(e.target.value)}
-                                className="w-full flex h-14 rounded-2xl border border-white/10 bg-[#13151A] px-6 text-sm font-bold text-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500/50 outline-none transition-all uppercase shadow-inner"
+                                className="w-full flex h-14 rounded-2xl border-2 border-olive-100 bg-white px-8 text-xl font-black text-olive-900 focus:ring-4 focus:ring-olive-500/10 focus:border-olive-500 outline-none transition-all uppercase shadow-sm cursor-pointer"
                             >
                                 {departments.map(dept => (
                                     <option key={dept} value={dept}>{dept}</option>
@@ -118,19 +118,19 @@ export default function StudentsPage() {
                             </select>
                         </div>
                         <div className="space-y-4">
-                            <label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Academic Hierarchy</label>
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <label className="text-xs font-bold uppercase tracking-widest text-olive-500">Academic Hierarchy</label>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                                 {years.map(year => (
                                     <button
                                         key={year.id}
                                         onClick={() => setSelectedYear(year.id)}
-                                        className={`flex flex-col items-center justify-center p-3 rounded-xl border transition-all duration-300 ${selectedYear === year.id
-                                            ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.2)]"
-                                            : "border-white/5 bg-[#13151A] text-slate-500 hover:border-white/20 hover:text-slate-300 shadow-inner"
+                                        className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all duration-300 ${selectedYear === year.id
+                                            ? "border-olive-600 bg-olive-600 text-white shadow-lg"
+                                            : "border-olive-100 bg-white text-olive-400 hover:border-olive-300 hover:text-olive-600 shadow-sm"
                                             }`}
                                     >
-                                        <span className="text-[10px] font-[1000] uppercase">{year.label}</span>
-                                        <span className="text-[8px] font-bold opacity-50 mt-1">{year.batch}</span>
+                                        <span className="text-[14px] font-[1000] uppercase">{year.label}</span>
+                                        <span className="text-[12px] font-bold opacity-70 mt-1">{year.batch}</span>
                                     </button>
                                 ))}
                             </div>
@@ -140,48 +140,48 @@ export default function StudentsPage() {
 
                 {/* Student List */}
                 <div className="space-y-8">
-                    <div className="flex items-center justify-between">
-                        <h3 className="text-3xl font-[1000] tracking-tighter flex items-center gap-6 text-white uppercase">
-                            <div className="h-12 w-12 rounded-xl bg-white/5 flex items-center justify-center text-slate-400 border border-white/5">
-                                <GraduationCap className="h-6 w-6" />
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+                        <h3 className="text-4xl font-black tracking-normal flex items-center gap-6 text-olive-900 uppercase">
+                            <div className="h-14 w-14 shrink-0 rounded-2xl bg-white flex items-center justify-center text-olive-600 border-2 border-olive-100 shadow-sm">
+                                <GraduationCap className="h-8 w-8 shrink-0" />
                             </div>
-                            {selectedDept} Nodes <span className="text-slate-500 opacity-30 text-2xl tracking-[0.2em] font-light">/</span> {years.find(y => y.id === selectedYear)?.label}
+                            {selectedDept} Nodes <span className="text-olive-200 text-3xl tracking-[0.2em] font-light">/</span> {years.find(y => y.id === selectedYear)?.label}
                         </h3>
-                        <div className="px-6 py-2 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-[1000] uppercase tracking-widest rounded-full shadow-[0_0_10px_rgba(99,102,241,0.1)]">
+                        <div className="px-6 py-2 bg-olive-50 border-2 border-olive-100 text-olive-600 text-sm font-black uppercase tracking-[0.2em] rounded-full shadow-sm">
                             {students.length} Records Identified
                         </div>
                     </div>
 
                     {loading ? (
-                        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                        <div className="grid gap-28 md:grid-cols-2 lg:grid-cols-3">
                             {[1, 2, 3, 4, 5, 6].map(i => (
-                                <div key={i} className="h-56 rounded-3xl bg-white/5 animate-pulse border border-white/5" />
+                                <div key={i} className="h-80 rounded-3xl bg-olive-50 animate-pulse border border-olive-100" />
                             ))}
                         </div>
                     ) : (
                         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
                             {students.map((student) => (
                                 <Link key={student.id} href={`/admin/students/${student.id}`}>
-                                    <Card className="border border-white/5 bg-[#1C1F26] rounded-3xl shadow-xl hover:border-emerald-500/30 transition-all cursor-pointer group h-full relative overflow-hidden">
-                                        <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl -mr-10 -mt-10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                                        <CardContent className="p-10 relative z-10 flex flex-col h-full">
+                                    <Card className="border-2 border-olive-100 bg-white rounded-3xl shadow-sm hover:border-olive-400 transition-all cursor-pointer group h-full relative overflow-hidden">
+                                        <div className="absolute top-0 right-0 w-32 h-32 bg-olive-500/5 rounded-full blur-2xl -mr-10 -mt-10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                        <CardContent className="p-8 relative z-10 flex flex-col h-full">
                                             <div className="flex items-start justify-between mb-8">
-                                                <div className="h-16 w-16 bg-[#13151A] flex items-center justify-center font-bold text-2xl text-white rounded-2xl border border-white/5 shadow-inner group-hover:scale-110 transition-transform">
+                                                <div className="h-16 w-16 shrink-0 bg-olive-50 flex items-center justify-center font-bold text-xl text-olive-900 rounded-2xl border-2 border-olive-100 shadow-sm group-hover:scale-110 transition-transform">
                                                     {(student.name || 'ST').split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase()}
                                                 </div>
                                                 <div className="text-right flex flex-col items-end">
-                                                    <div className="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1.5 opacity-60">Avg CGPA</div>
-                                                    <div className="text-4xl font-[1000] text-white tracking-tighter leading-none group-hover:text-emerald-400 transition-colors">{(student.current_cgpa || 0).toFixed(2)}</div>
+                                                    <div className="text-[12px] font-black text-olive-400 uppercase tracking-widest mb-1.5">Avg CGPA</div>
+                                                    <div className="text-4xl font-[1000] text-olive-900 tracking-normal leading-none group-hover:text-olive-600 transition-colors">{(student.current_cgpa || 0).toFixed(2)}</div>
                                                 </div>
                                             </div>
 
-                                            <div className="mt-auto pt-8 border-t border-white/5 space-y-6">
-                                                <h4 className="font-bold text-xl text-white uppercase tracking-tighter truncate w-full leading-tight">{student.name}</h4>
-                                                <div className="flex flex-wrap items-center gap-3">
-                                                    <span className="px-3 py-1.5 bg-[#13151A] text-[9px] font-black text-slate-400 tracking-widest uppercase rounded-lg border border-white/5">
+                                            <div className="mt-auto pt-6 border-t border-olive-100 space-y-6">
+                                                <h4 className="font-black text-3xl text-olive-900 uppercase tracking-normal truncate w-full leading-none group-hover:text-olive-600 transition-colors">{student.name}</h4>
+                                                <div className="flex flex-wrap items-center gap-4">
+                                                    <span className="px-3 py-1.5 bg-olive-50 text-xs font-black text-olive-500 tracking-widest uppercase rounded-lg border border-olive-100 shadow-sm">
                                                         #{student.roll_number}
                                                     </span>
-                                                    <span className="px-3 py-1.5 bg-indigo-500/10 border border-indigo-500/20 text-[9px] font-black text-indigo-300 uppercase tracking-widest rounded-lg">
+                                                    <span className="px-3 py-1.5 bg-emerald-50 border border-emerald-100 text-xs font-black text-emerald-600 uppercase tracking-widest rounded-lg shadow-sm">
                                                         {student.department}
                                                     </span>
                                                 </div>
@@ -194,10 +194,10 @@ export default function StudentsPage() {
                     )}
 
                     {!loading && students.length === 0 && (
-                        <div className="text-center py-40 rounded-[3rem] border border-dashed border-white/10 bg-[#13151A] shadow-inner">
-                            <GraduationCap className="h-24 w-24 text-slate-800 mx-auto mb-8 opacity-40" />
-                            <h3 className="text-4xl font-[1000] text-slate-600 tracking-tighter uppercase">No Intelligence Nodes Found</h3>
-                            <p className="text-xs font-bold text-slate-500 mt-4 uppercase tracking-[0.3em]">Institutional database returned null for this sector</p>
+                        <div className="text-center py-24 rounded-[2rem] border-4 border-dashed border-olive-100 bg-white shadow-sm">
+                            <GraduationCap className="h-48 w-48 shrink-0 text-olive-100 mx-auto mb-6" />
+                            <h3 className="text-4xl font-[1000] text-olive-300 tracking-normal uppercase">No Intelligence Nodes Found</h3>
+                            <p className="text-xs font-bold text-olive-400 mt-2 uppercase tracking-[0.3em]">Institutional database returned null for this sector</p>
                         </div>
                     )}
                 </div>

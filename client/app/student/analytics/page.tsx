@@ -7,48 +7,52 @@ import { Button } from "@/components/ui/button"
 
 export default function AnalyticsPage() {
     return (
-        <div className="flex flex-col gap-12 animate-in">
+        <div className="flex flex-col gap-12 animate-in p-6 lg:p-12">
             <div className="flex flex-col gap-4">
-                <div className="flex items-center gap-4">
-                    <Brain className="h-10 w-10 shrink-0 text-primary" />
-                    <h1 className="text-4xl font-extrabold tracking-tight premium-gradient-text">AI Analytics</h1>
+                <div className="flex items-center gap-6">
+                    <div className="h-20 w-20 shrink-0 rounded-3xl bg-olive-100 flex items-center justify-center border-2 border-olive-200 shadow-sm">
+                        <Brain className="h-10 w-10 shrink-0 text-olive-600" />
+                    </div>
+                    <h1 className="text-5xl lg:text-7xl font-black tracking-normal text-olive-900 uppercase leading-none">AI Analytics</h1>
                 </div>
-                <p className="text-muted-foreground">Deep insights powered by our neural academic models.</p>
+                <p className="text-sm font-black text-olive-400 uppercase tracking-[0.4em] ml-2">Deep Neural Academic Intelligence Matrix</p>
             </div>
 
-            <div className="grid gap-10 lg:grid-cols-2">
-                <Card className="glass-card border-none shadow-2xl">
-                    <CardHeader>
+            <div className="grid gap-12 lg:grid-cols-2 mt-8">
+                <Card className="bg-white border-[4px] border-olive-200 rounded-[3rem] shadow-sm overflow-hidden">
+                    <CardHeader className="bg-olive-50 border-b-[4px] border-olive-200 p-8 lg:p-10">
                         <div className="flex items-center justify-between">
                             <div>
-                                <CardTitle className="text-xl font-bold flex items-center gap-4">
+                                <CardTitle className="text-4xl font-black flex items-center gap-4 tracking-normal uppercase text-olive-900">
                                     Skill Gap Analysis
-                                    <Sparkles className="h-8 w-8 shrink-0 text-primary animate-pulse shrink-0" />
+                                    <Sparkles className="h-8 w-8 shrink-0 text-amber-500 animate-pulse" />
                                 </CardTitle>
-                                <CardDescription>
-                                    Current skills vs. &quot;AI Engineer&quot; industry benchmarks.
+                                <CardDescription className="text-xs font-black uppercase tracking-widest text-olive-400 mt-2">
+                                    Current skills vs. &quot;AI Engineer&quot; Industry Benchmarks.
                                 </CardDescription>
                             </div>
-                            <Button variant="ghost" size="icon" className="rounded-full">
-                                <Info className="h-8 w-8 shrink-0 text-muted-foreground" />
+                            <Button variant="ghost" size="icon" className="rounded-2xl h-12 w-12 bg-white border border-olive-200 text-olive-600">
+                                <Info className="h-6 w-6 shrink-0" />
                             </Button>
                         </div>
                     </CardHeader>
-                    <CardContent className="flex justify-center items-center pb-2">
-                        <SkillRadar />
+                    <CardContent className="flex justify-center items-center p-8 bg-white">
+                        <div className="w-full max-w-md aspect-square bg-olive-50/50 rounded-full flex items-center justify-center border border-olive-100">
+                             <SkillRadar />
+                        </div>
                     </CardContent>
                 </Card>
 
-                <div className="flex flex-col gap-10">
-                    <Card className="glass-card border-none overflow-hidden group">
-                        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                            <TrendingUp className="h-28 w-28 shrink-0 text-primary shrink-0" />
+                <div className="flex flex-col gap-12">
+                    <Card className="bg-white border-[4px] border-olive-200 rounded-[3rem] shadow-sm overflow-hidden group relative">
+                        <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                            <TrendingUp className="h-48 w-48 shrink-0 text-olive-600" />
                         </div>
-                        <CardHeader>
-                            <CardTitle className="text-xl font-bold">Performance Stability</CardTitle>
-                            <CardDescription>AI trend consistency analysis</CardDescription>
+                        <CardHeader className="p-8 border-b-2 border-olive-100">
+                            <CardTitle className="text-3xl font-black tracking-normal uppercase text-olive-900">Performance Stability</CardTitle>
+                            <CardDescription className="text-[10px] font-black uppercase tracking-widest text-olive-400 mt-1">AI Trend Consistency Matrix</CardDescription>
                         </CardHeader>
-                        <CardContent>
+                        <CardContent className="p-8">
                             <div className="space-y-6 relative z-10">
                                 <AnalyticsMetric
                                     label="Consistency Index"
@@ -63,37 +67,37 @@ export default function AnalyticsPage() {
                                     icon={TrendingUp}
                                     positive
                                 />
-                                <div className="p-4 rounded-2xl bg-primary/5 border border-primary/10 flex gap-8">
-                                    <div className="p-2 rounded-xl bg-primary/10 h-fit">
-                                        <CheckCircle2 className="h-9 w-9 shrink-0 text-primary" />
+                                <div className="p-6 rounded-[2rem] bg-emerald-50 border-2 border-emerald-100 flex gap-6 items-center shadow-sm">
+                                    <div className="p-4 rounded-xl bg-white border border-emerald-200">
+                                        <CheckCircle2 className="h-8 w-8 shrink-0 text-emerald-600" strokeWidth={3} />
                                     </div>
-                                    <p className="text-sm leading-relaxed text-muted-foreground">
-                                        &quot;Neural Analysis confirms a highly stable performance. Your risk of academic setback is currently <span className="text-primary font-bold">negligible</span>.&quot;
+                                    <p className="text-sm font-black text-emerald-900 uppercase tracking-tight leading-tight">
+                                        &quot;Neural Analysis confirms <span className="text-emerald-600">high stability</span>. Risk: <span className="text-emerald-700">Negligible</span>.&quot;
                                     </p>
                                 </div>
                             </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="glass-card border-none border-l-4 border-l-amber-500/50">
-                        <CardHeader>
-                            <CardTitle className="text-xl font-bold flex items-center gap-4">
-                                <AlertTriangle className="h-9 w-9 shrink-0 text-amber-500 shrink-0" />
+                    <Card className="bg-white border-[4px] border-amber-200 rounded-[3rem] shadow-sm overflow-hidden border-l-[16px] border-l-amber-500">
+                        <CardHeader className="p-8">
+                            <CardTitle className="text-2xl font-black flex items-center gap-4 text-amber-900 uppercase">
+                                <AlertTriangle className="h-8 w-8 shrink-0 text-amber-500" />
                                 Risk Prediction
                             </CardTitle>
-                            <CardDescription>Probability of academic challenges</CardDescription>
+                            <CardDescription className="text-[10px] font-black text-amber-700/60 uppercase tracking-widest">Probability of academic challenges</CardDescription>
                         </CardHeader>
-                        <CardContent>
-                            <div className="flex items-center gap-12">
+                        <CardContent className="p-8 pt-0">
+                            <div className="flex items-center gap-8 p-6 bg-amber-50 rounded-2xl border border-amber-100">
                                 <div className="flex flex-col">
-                                    <div className="text-4xl font-extrabold text-amber-500">12%</div>
-                                    <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Overall Risk</div>
+                                    <div className="text-6xl font-black text-amber-600 tracking-normal leading-none">12%</div>
+                                    <div className="text-[10px] font-black text-amber-700/40 uppercase tracking-[0.2em] mt-2">Total Risk</div>
                                 </div>
-                                <div className="flex-1 space-y-2">
-                                    <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                                <div className="flex-1 space-y-4">
+                                    <div className="h-3 w-full bg-amber-100 rounded-full overflow-hidden">
                                         <div className="h-full bg-amber-500 rounded-full w-[12%] animate-pulse" />
                                     </div>
-                                    <p className="text-xs text-muted-foreground italic">&quot;Risk factor based on attendance drift detected in week 8.&quot;</p>
+                                    <p className="text-xs font-bold text-amber-800 italic leading-snug">&quot;Risk factor based on attendance drift detected in week 8.&quot;</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -106,17 +110,17 @@ export default function AnalyticsPage() {
 
 function AnalyticsMetric({ label, value, subText, icon: Icon, positive }: any) {
     return (
-        <div className="flex items-center justify-between group/metric">
-            <div className="flex items-center gap-8">
-                <div className="p-2.5 rounded-xl bg-muted group-hover/metric:bg-primary/10 transition-colors">
-                    <Icon className="h-9 w-9 shrink-0 text-muted-foreground group-hover/metric:text-primary transition-colors" />
+        <div className="flex items-center justify-between group/metric p-4 hover:bg-olive-50 rounded-2xl transition-colors">
+            <div className="flex items-center gap-6">
+                <div className="p-3 rounded-xl bg-olive-100 group-hover/metric:bg-olive-200 transition-colors border border-olive-200">
+                    <Icon className="h-6 w-6 shrink-0 text-olive-600" />
                 </div>
                 <div>
-                    <div className="text-sm font-semibold">{label}</div>
-                    <div className="text-xs text-muted-foreground">{subText}</div>
+                    <div className="text-sm font-black uppercase tracking-widest text-olive-900">{label}</div>
+                    <div className="text-[10px] font-black text-olive-400 uppercase mt-0.5 tracking-wider">{subText}</div>
                 </div>
             </div>
-            <div className={`text-2xl font-black ${positive ? 'text-emerald-500' : 'text-foreground'}`}>
+            <div className={`text-3xl font-black tracking-normal ${positive ? 'text-emerald-600' : 'text-olive-900'}`}>
                 {value}
             </div>
         </div>

@@ -34,7 +34,7 @@ export function GlobalWidget() {
     }
 
     return (
-        <div className="fixed bottom-10 right-10 z-[1000] flex flex-col items-end gap-10">
+        <div className="fixed bottom-6 right-6 z-[1000] flex flex-col items-end gap-6">
             {/* Viewport Glow Neutralization - Explicitly removed blue inset shadow */}
             <AnimatePresence>
                 {isOpen && (
@@ -42,28 +42,29 @@ export function GlobalWidget() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 20 }}
-                        className="flex flex-col gap-8"
+                        className="flex flex-col gap-6"
                     >
                         {/* Terminal Control Panel */}
-                        <div className="bg-black p-6 border-2 border-black w-80 relative overflow-hidden group">
-
-                            <p className="text-[10px] font-bold uppercase text-zinc-500 tracking-[0.3em] mb-6 text-center">
+                        <div className="bg-white/90 backdrop-blur-xl p-6 border-[4px] border-olive-200 rounded-[2.5rem] w-80 shadow-2xl relative overflow-hidden group">
+                            <div className="absolute top-0 left-0 w-full h-1.5 bg-olive-600" />
+                            
+                            <p className="text-[14px] font-black uppercase text-olive-400 tracking-[0.3em] mb-6 text-center">
                                 System Terminal
                             </p>
 
-                            <div className="flex flex-col gap-6">
-                                <div className="flex items-center gap-6 px-5 py-4 bg-zinc-900 border border-zinc-800 text-white">
-                                    <ShieldAlert className="h-8 w-8 shrink-0 text-white" />
-                                    <span className="text-xs font-bold uppercase tracking-widest ">Active Node</span>
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center gap-4 px-4 py-3 bg-olive-50 border border-olive-100 rounded-xl text-olive-900">
+                                    <ShieldAlert className="h-5 w-5 shrink-0 text-olive-600" />
+                                    <span className="text-sm font-black uppercase tracking-widest ">Active Node</span>
                                 </div>
 
                                 {/* Full Screen Toggle */}
                                 <button
                                     onClick={toggleFullScreen}
-                                    className="flex items-center gap-6 px-5 py-4 bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 transition-colors text-white group/fs"
+                                    className="flex items-center gap-4 px-4 py-3 bg-white border border-olive-200 rounded-xl hover:bg-olive-50 transition-all text-olive-900 group/fs shadow-sm"
                                 >
-                                    <Maximize2 className="h-8 w-8 shrink-0 text-white" />
-                                    <span className="text-xs font-bold uppercase tracking-widest">Full Screen</span>
+                                    <Maximize2 className="h-5 w-5 shrink-0 text-olive-600" />
+                                    <span className="text-sm font-black uppercase tracking-widest">Full Screen</span>
                                 </button>
                             </div>
                         </div>
@@ -73,10 +74,10 @@ export function GlobalWidget() {
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                             onClick={handleExit}
-                            className="flex items-center justify-center gap-6 bg-white text-black p-5 border-2 border-black transition-all group"
+                            className="flex items-center justify-center gap-4 bg-rose-50 text-rose-600 p-4 border-[3px] border-rose-200 rounded-2xl transition-all group shadow-xl"
                         >
-                            <LogOut className="h-9 w-9 shrink-0 group-hover:-translate-x-1 transition-transform shrink-0" />
-                            <span className="text-sm font-bold uppercase tracking-widest">Terminate Session</span>
+                            <LogOut className="h-5 w-5 shrink-0 group-hover:-translate-x-1 transition-transform" />
+                            <span className="text-sm font-black uppercase tracking-widest">Terminate Session</span>
                         </motion.button>
                     </motion.div>
                 )}
@@ -88,11 +89,11 @@ export function GlobalWidget() {
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setIsOpen(!isOpen)}
                 className={cn(
-                    "h-16 w-16 flex items-center justify-center shadow-none transition-all duration-500 border-2 border-black z-10",
-                    isOpen ? "bg-white text-black" : "bg-black text-white"
+                    "h-16 w-16 flex items-center justify-center shadow-2xl transition-all duration-500 border-[4px] border-olive-200 z-10 rounded-2xl",
+                    isOpen ? "bg-white text-olive-900" : "bg-olive-600 text-white"
                 )}
             >
-                {isOpen ? <X className="h-9 w-9 shrink-0" /> : <Settings2 className="h-9 w-9 shrink-0" />}
+                {isOpen ? <X className="h-6 w-6 shrink-0" /> : <Settings2 className="h-6 w-6 shrink-0" />}
             </motion.button>
         </div>
     )

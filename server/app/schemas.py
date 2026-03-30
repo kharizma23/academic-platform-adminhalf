@@ -251,6 +251,7 @@ class InstitutionalStats(BaseModel):
     active_students: int
     placement_readiness_avg: float
     dna_score: float
+    avg_cgpa: float # Standard 0-10 scaled node
     risk_ratio: float
     avg_growth_index: float
 
@@ -478,6 +479,36 @@ class SubjectSkill(BaseModel):
 class AcademicActivity(BaseModel):
     category: str
     score: float
+
+class PerformancePoint(BaseModel):
+    week: str
+    performance_score: float
+
+class TopStudent(BaseModel):
+    rank: int
+    name: str
+    cgpa: float
+
+class ScoreDistribution(BaseModel):
+    range: str
+    count: int
+
+class DepartmentReportData(BaseModel):
+    department_name: str
+    current_week: str
+    total_students: int
+    avg_cgpa: float
+    avg_attendance: float
+    assignment_submission_rate: float
+    performance_trend: List[PerformancePoint]
+    top_students: List[TopStudent]
+    score_distribution: List[ScoreDistribution]
+    predicted_top_student: str
+    predicted_avg_cgpa: float
+    struggling_subjects: List[str]
+    attendance_alerts: List[str]
+    academic_health_score: float
+    academic_health_status: str
 
 class StudentPredictionInsight(BaseModel):
     student_id: str

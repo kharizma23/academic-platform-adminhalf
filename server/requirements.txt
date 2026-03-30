@@ -17,3 +17,7 @@ shap
 redis
 httpx
 pytest
+pyotp
+python-decouple
+qrcode
+Pillow

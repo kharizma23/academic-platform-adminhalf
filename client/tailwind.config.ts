@@ -20,10 +20,6 @@ const config = {
             },
         },
         extend: {
-            fontFamily: {
-                sans: ["var(--font-serif)", ...fontFamily.sans],
-                serif: ["var(--font-serif)", ...fontFamily.serif],
-            },
             colors: {
                 border: "hsl(var(--border))",
                 input: "hsl(var(--input))",

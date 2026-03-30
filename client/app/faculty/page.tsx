@@ -24,8 +24,8 @@ export default function FacultyDashboard() {
     const [error, setError] = useState<string | null>(null)
 
     const getApiUrl = (path: string) => {
-        // Force 127.0.0.1 to avoid localhost resolution issues on some Windows setups
-        return `http://127.0.0.1:8000${path}`;
+        const hostname = typeof window !== 'undefined' ? window.location.hostname : '127.0.0.1';
+        return `http://${hostname}:8000${path}`;
     };
 
     const [staff, setStaff] = useState<any>(null)
@@ -143,24 +143,24 @@ export default function FacultyDashboard() {
     ]
 
     return (
-        <div className="flex flex-col gap-10 animate-in pb-20 w-full max-w-[1600px] mx-auto p-8 md:p-12 min-h-screen">
+        <div className="flex flex-col gap-48 animate-in pb-20 w-full max-w-none mx-auto p-20 md:p-20 min-h-screen">
             {/* Header Section */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 pb-8 border-b border-white/10">
-                <div className="space-y-3">
-                    <h1 className="text-4xl lg:text-5xl font-bold tracking-tight text-white mb-2">Faculty Console</h1>
-                    <p className="text-slate-400 font-medium text-sm flex items-center gap-2">
-                        <span className="bg-white/5 border border-white/10 px-3 py-1 rounded-full text-white font-semibold">Department of {staff?.department}</span>
-                        <span>{students.length} Under Management</span>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-28 pb-8 border-b border-olive-200">
+                <div className="space-y-4">
+                    <h1 className="text-6xl md:text-[8rem] font-black tracking-normal text-olive-900 mb-4 uppercase leading-none">Faculty Console</h1>
+                    <p className="text-olive-700 font-bold text-2xl flex items-center gap-48">
+                        <span className="bg-olive-50 border-2 border-olive-300 px-6 py-2 rounded-full text-olive-900 font-black text-xl uppercase tracking-widest">Dept. {staff?.department}</span>
+                        <span className="bg-sage-100 border-2 border-sage-300 px-6 py-2 rounded-full text-sage-700 font-black text-xl uppercase tracking-widest">{students.length} Operational Records</span>
                     </p>
                 </div>
-                <div className="flex bg-[#13151A] border border-white/10 p-1 rounded-xl shadow-inner">
+                <div className="flex bg-white border border-olive-300 p-1 rounded-xl shadow-inner">
                     {[1, 2, 3, 4].map((year) => (
                         <button
                             key={year}
                             onClick={() => setSelectedYear(year)}
                             className={cn(
-                                "px-6 py-2.5 text-xs font-semibold rounded-lg transition-all",
-                                selectedYear === year ? "bg-white/10 text-white shadow-sm" : "text-slate-400 hover:text-white"
+                                "px-6 py-2.5 text-base font-semibold rounded-lg transition-all",
+                                selectedYear === year ? "bg-olive-100 text-olive-900 shadow-sm" : "text-olive-600 hover:text-olive-900"
                             )}
                         >
                             Year {year}
@@ -170,90 +170,90 @@ export default function FacultyDashboard() {
             </div>
 
             {/* Quick Stats */}
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="grid gap-40 md:grid-cols-3">
                 <StatCard
                     title="Total Scoped Students"
                     value={students.length}
                     icon={Users}
                     subValue={`Active in ${staff?.department}`}
-                    iconColor="text-blue-400"
+                    iconColor="text-olive-600"
                 />
                 <StatCard
                     title="Avg Dept Performance"
                     value="7.82"
                     icon={TrendingUp}
                     subValue="+0.12 this semester"
-                    color="text-white"
-                    iconColor="text-emerald-400"
+                    color="text-olive-900"
+                    iconColor="text-emerald-600"
                 />
                 <StatCard
                     title="Pending Feedback"
                     value={Math.max(0, students.length - evaluatedStudentIds.length)}
                     icon={AlertTriangle}
                     subValue="Evaluations required"
-                    color="text-white"
-                    iconColor="text-amber-400"
+                    color="text-olive-900"
+                    iconColor="text-amber-600"
                 />
             </div>
 
             {/* Student Directory Table-like View */}
-            <Card className="neon-card overflow-hidden">
-                <CardHeader className="p-8 border-b border-white/5 bg-white/5">
+            <Card className="neon-card overflow-hidden border border-olive-200 rounded-[3rem] bg-white shadow-sm">
+                <CardHeader className="p-12 lg:p-16 border-b border-olive-100 bg-olive-50">
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
                         <div className="space-y-2">
-                            <CardTitle className="text-2xl font-bold tracking-tight text-white">Student Registry</CardTitle>
-                            <CardDescription className="text-sm font-medium text-slate-500">Select record for multidimensional assessment</CardDescription>
+                            <CardTitle className="text-4xl font-black tracking-normal text-olive-900 uppercase">Student Registry</CardTitle>
+                            <CardDescription className="text-sm font-black text-olive-400 uppercase tracking-widest">Multidimensional Performance Assessment Matrix</CardDescription>
                         </div>
                         <div className="relative w-full lg:w-[400px]">
-                            <div className="relative flex items-center bg-[#13151A] border border-white/10 rounded-xl px-4 h-12 w-full shadow-inner focus-within:border-indigo-500/50 focus-within:ring-1 focus-within:ring-indigo-500/50 transition-all">
-                                <Search className="h-5 w-5 text-slate-400 mr-3" />
-                                <Input placeholder="Filter records..." className="bg-transparent border-none text-sm font-medium text-white placeholder:text-slate-500 focus-visible:ring-0 p-0 h-full w-full" />
+                            <div className="relative flex items-center bg-white border border-olive-200 rounded-2xl px-4 h-14 w-full shadow-sm focus-within:border-olive-400 transition-all">
+                                <Search className="h-5 w-5 shrink-0 text-olive-400 mr-4" />
+                                <Input placeholder="Filter records..." className="bg-transparent border-none text-lg font-bold text-olive-900 placeholder:text-olive-200 focus-visible:ring-0 p-0 h-full w-full uppercase tracking-tight" />
                             </div>
                         </div>
                     </div>
                 </CardHeader>
                 <CardContent className="p-0">
-                    <div className="divide-y divide-white/5">
+                    <div className="divide-y divide-olive-100">
                         {loading ? (
-                            <div className="p-24 text-center">
-                                <div className="h-16 w-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-6" />
-                                <p className="text-slate-400 font-semibold text-sm">Fetching Directory...</p>
+                            <div className="p-20 text-center">
+                                <div className="h-16 w-16 shrink-0 border-4 border-olive-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                                <p className="text-olive-500 font-bold uppercase tracking-widest text-xs">Fetching Directory...</p>
                             </div>
                         ) : (
                             students.map((student) => (
                                 <div
                                     key={student.id}
-                                    className="p-8 hover:bg-white/5 transition-all flex flex-col md:flex-row md:items-center justify-between group"
+                                    className="p-8 hover:bg-olive-50/50 transition-all flex flex-col md:flex-row md:items-center justify-between group"
                                 >
-                                    <div className="flex items-center gap-6">
-                                        <div className="h-16 w-16 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 font-bold text-2xl border border-indigo-500/20 shadow-sm">
+                                    <div className="flex items-center gap-8">
+                                        <div className="h-12 w-12 shrink-0 rounded-2xl bg-olive-100 flex items-center justify-center text-olive-700 font-black text-xl border border-olive-200 shadow-sm">
                                             {student.name.charAt(0)}
                                         </div>
-                                        <div className="space-y-2">
-                                            <p className="text-xl font-bold text-white tracking-tight">{student.name}</p>
-                                            <div className="flex items-center gap-3">
-                                                <span className="text-xs font-semibold text-slate-400 bg-[#13151A] px-2.5 py-1 rounded-md border border-white/5">
+                                        <div className="space-y-1">
+                                            <p className="text-xl font-black text-olive-900 tracking-tight uppercase">{student.name}</p>
+                                            <div className="flex items-center gap-4">
+                                                <span className="text-[10px] font-black text-olive-500 bg-olive-50 px-2.5 py-1 rounded-lg border border-olive-100 uppercase tracking-widest">
                                                     ID: {student.roll_number}
                                                 </span>
-                                                <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-md border border-emerald-500/20">
+                                                <span className="text-[10px] font-black text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100 uppercase tracking-widest">
                                                     GPA: {student.current_cgpa}
                                                 </span>
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-8 mt-6 md:mt-0">
+                                    <div className="flex items-center gap-6 mt-6 md:mt-0">
                                         <div className="hidden lg:block text-right">
                                             <p className={cn(
-                                                "text-xs font-semibold px-3 py-1 rounded-full border",
-                                                student.risk_level === "High" ? "bg-rose-500/10 text-rose-400 border-rose-500/20" : "bg-white/5 text-slate-400 border-white/10"
+                                                "text-[10px] font-black px-3 py-1 rounded-lg border uppercase tracking-widest",
+                                                student.risk_level === "High" ? "bg-rose-50 text-rose-600 border-rose-100" : "bg-olive-50 text-olive-600 border-olive-100"
                                             )}>
-                                                STAT: {student.risk_level}
+                                                Risk: {student.risk_level}
                                             </p>
                                         </div>
                                         {evaluatedStudentIds.includes(student.id) ? (
                                             <Button
                                                 disabled
-                                                className="h-12 px-6 bg-emerald-500/20 text-emerald-400 font-semibold text-sm rounded-xl border border-emerald-500/30"
+                                                className="h-12 px-6 bg-emerald-50 text-emerald-600 font-black text-sm uppercase tracking-widest rounded-2xl border border-emerald-100"
                                             >
                                                 <CheckCircle2 className="mr-2 h-5 w-5" />
                                                 Evaluated
@@ -264,10 +264,10 @@ export default function FacultyDashboard() {
                                                     setSelectedStudent(student)
                                                     setShowFeedbackModal(true)
                                                 }}
-                                                className="h-12 px-6 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm rounded-xl transition-all border border-indigo-500/50 shadow-[0_0_15px_rgba(79,70,229,0.3)]"
+                                                className="h-12 px-8 bg-olive-600 hover:bg-olive-700 text-white font-black text-sm uppercase tracking-widest rounded-2xl transition-all border-none shadow-lg shadow-olive-900/10"
                                             >
-                                                Assess Student
-                                                <ChevronRight className="ml-2 h-5 w-5" />
+                                                Assess Node
+                                                <ChevronRight className="ml-2 h-5 w-5 shrink-0" />
                                             </Button>
                                         )}
                                     </div>
@@ -275,11 +275,11 @@ export default function FacultyDashboard() {
                             ))
                         )}
                         {!loading && students.length === 0 && (
-                            <div className="p-20 text-center space-y-4">
-                                <div className="h-16 w-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto">
-                                    <Users className="h-8 w-8 text-slate-500" />
+                            <div className="p-16 text-center space-y-4">
+                                <div className="h-16 w-16 shrink-0 rounded-2xl bg-olive-100 border border-olive-200 flex items-center justify-center mx-auto">
+                                    <Users className="h-8 w-8 shrink-0 text-olive-300" />
                                 </div>
-                                <p className="text-sm font-semibold text-slate-400">No Students Found in this Batch</p>
+                                <p className="text-sm font-black text-olive-400 uppercase tracking-widest">No Student Nodes Found</p>
                             </div>
                         )}
                     </div>
@@ -288,39 +288,39 @@ export default function FacultyDashboard() {
 
             {/* Feedback Modal (25 Questions) */}
             {showFeedbackModal && selectedStudent && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 md:p-8">
-                    <Card className="max-w-4xl w-full max-h-[90vh] flex flex-col neon-card overflow-hidden">
-                        <CardHeader className="p-6 md:p-8 bg-white/5 border-b border-white/5 flex flex-row items-center justify-between shrink-0">
-                            <div className="flex items-center gap-5">
-                                <div className="h-12 w-12 rounded-xl bg-purple-500/10 flex items-center justify-center border border-purple-500/20 shadow-[0_0_15px_rgba(168,85,247,0.2)]">
-                                    <GraduationCap className="h-6 w-6 text-purple-400" />
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-olive-900/40 backdrop-blur-md p-6">
+                    <Card className="max-w-6xl w-full max-h-[90vh] flex flex-col border border-olive-200 rounded-[3rem] bg-white shadow-2xl overflow-hidden">
+                        <CardHeader className="p-8 bg-olive-50 border-b border-olive-100 flex flex-row items-center justify-between shrink-0">
+                            <div className="flex items-center gap-6">
+                                <div className="h-16 w-16 shrink-0 rounded-2xl bg-white flex items-center justify-center border border-olive-200 shadow-sm">
+                                    <GraduationCap className="h-8 w-8 shrink-0 text-olive-600" />
                                 </div>
                                 <div className="space-y-1">
-                                    <CardTitle className="text-xl font-bold tracking-tight text-white">Assessment Matrix</CardTitle>
-                                    <CardDescription className="text-sm font-medium text-slate-400">{selectedStudent.name} | {selectedStudent.roll_number}</CardDescription>
+                                    <CardTitle className="text-3xl font-black tracking-normal text-olive-900 uppercase">Assessment Matrix</CardTitle>
+                                    <CardDescription className="text-[10px] font-black text-olive-500 uppercase tracking-[0.2em]">{selectedStudent.name} | {selectedStudent.roll_number}</CardDescription>
                                 </div>
                             </div>
-                            <button onClick={() => setShowFeedbackModal(false)} className="h-10 w-10 rounded-xl bg-white/5 hover:bg-rose-500/20 hover:text-rose-400 flex items-center justify-center transition-all border border-white/10">
-                                <X className="h-5 w-5" />
+                            <button onClick={() => setShowFeedbackModal(false)} className="h-12 w-12 shrink-0 rounded-xl bg-white hover:bg-rose-50 hover:text-rose-600 flex items-center justify-center transition-all border border-olive-200">
+                                <X className="h-6 w-6 shrink-0" />
                             </button>
                         </CardHeader>
-                        <CardContent className="flex-1 overflow-y-auto p-6 md:p-8 space-y-8 bg-[#13151A] custom-scrollbar">
+                        <CardContent className="flex-1 overflow-y-auto p-8 space-y-8 bg-white custom-scrollbar">
                             <form onSubmit={handleFeedbackSubmit} className="space-y-8">
-                                <div className="grid gap-6 md:grid-cols-2">
+                                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                                     {metrics.map((metric, index) => (
-                                        <div key={index} className="space-y-4 bg-white/5 p-5 rounded-2xl border border-white/5 hover:border-purple-500/30 transition-all">
+                                        <div key={index} className="space-y-4 bg-olive-50/50 p-6 rounded-3xl border border-olive-100 hover:border-olive-300 transition-all group">
                                             <div className="flex items-center justify-between">
-                                                <label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                                                <label className="text-[10px] font-black uppercase tracking-widest text-olive-500">
                                                     Q{index + 1}. {metric}
                                                 </label>
-                                                <span className="text-lg font-bold text-white bg-white/5 px-3 py-1 rounded-md border border-white/10">{feedbackData[`q${index + 1}`]}</span>
+                                                <span className="text-xl font-black text-olive-900 bg-white px-3 py-1 rounded-lg border border-olive-200 shadow-sm">{feedbackData[`q${index + 1}`]}</span>
                                             </div>
-                                            <Input
+                                            <input
                                                 type="range"
                                                 min="1"
                                                 max="10"
                                                 step="1"
-                                                className="h-2 w-full appearance-none bg-white/10 rounded-full outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-purple-500 cursor-pointer"
+                                                className="h-1.5 w-full appearance-none bg-olive-200 rounded-full outline-none accent-olive-600 cursor-pointer"
                                                 value={feedbackData[`q${index + 1}`]}
                                                 onChange={(e) => setFeedbackData({ ...feedbackData, [`q${index + 1}`]: parseInt(e.target.value) })}
                                             />
@@ -328,27 +328,27 @@ export default function FacultyDashboard() {
                                     ))}
                                 </div>
 
-                                <div className="space-y-3 pt-6 border-t border-white/10">
-                                    <label className="text-sm font-semibold text-white flex items-center gap-2">
-                                        <MessageSquare className="h-4 w-4 text-purple-400" />
+                                <div className="space-y-4 pt-8 border-t border-olive-100">
+                                    <label className="text-xs font-black text-olive-900 uppercase tracking-[0.2em] flex items-center gap-3">
+                                        <MessageSquare className="h-4 w-4 shrink-0 text-olive-600" />
                                         Detailed Remarks / AI Training Data
                                     </label>
                                     <Textarea
                                         required
-                                        className="border border-white/10 bg-white/5 p-4 min-h-[120px] focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 text-sm font-medium text-white placeholder:text-slate-500 rounded-xl resize-none transition-all"
+                                        className="border-olive-200 bg-olive-50/30 p-6 min-h-[120px] focus:ring-olive-100 focus:border-olive-400 text-lg font-bold text-olive-900 placeholder:text-olive-200 rounded-3xl resize-none transition-all outline-none"
                                         placeholder="Discuss primary vectors..."
                                         value={feedbackData.detailed_remarks}
                                         onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setFeedbackData({ ...feedbackData, detailed_remarks: e.target.value })}
                                     />
                                 </div>
 
-                                <div className="p-6 rounded-2xl bg-white/5 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6">
+                                <div className="p-8 rounded-[2.5rem] bg-olive-900 text-white flex flex-col md:flex-row items-center justify-between gap-8 shadow-xl">
                                     <div className="text-left space-y-1">
-                                        <p className="text-sm font-semibold text-white">System Impact</p>
-                                        <p className="text-xs font-medium text-slate-400">Instant Insight synchronization.</p>
+                                        <p className="text-xl font-black uppercase tracking-normal">System Impact</p>
+                                        <p className="text-[10px] font-black text-olive-400 uppercase tracking-widest">Instant Insight synchronization.</p>
                                     </div>
-                                    <Button type="submit" className="h-12 px-8 bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm rounded-xl transition-all border border-purple-500/50 shadow-[0_0_15px_rgba(168,85,247,0.3)] w-full sm:w-auto">
-                                        <Save className="h-5 w-5 mr-2" />
+                                    <Button type="submit" className="h-16 px-12 bg-white hover:bg-olive-50 text-olive-900 font-black text-lg uppercase tracking-widest rounded-2xl transition-all border-none shadow-lg w-full md:w-auto">
+                                        <Save className="h-6 w-6 shrink-0 mr-3" />
                                         Publish Evaluation
                                     </Button>
                                 </div>
@@ -361,19 +361,19 @@ export default function FacultyDashboard() {
     )
 }
 
-function StatCard({ title, value, subValue, icon: Icon, color = "text-white", iconColor = "text-indigo-400" }: any) {
+function StatCard({ title, value, subValue, icon: Icon, color = "text-olive-900", iconColor = "text-olive-600" }: any) {
     return (
-        <Card className="neon-card relative overflow-hidden group">
-            <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 pt-6 px-6">
-                <CardTitle className="text-xs font-semibold tracking-widest text-slate-400 uppercase">{title}</CardTitle>
-                <div className="h-12 w-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-500">
+        <Card className="neon-card relative overflow-hidden group border border-olive-200 rounded-[2.5rem] bg-white shadow-sm transition-all hover:shadow-md hover:border-olive-300">
+            <div className="absolute inset-0 bg-gradient-to-br from-olive-50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4 pt-8 px-8">
+                <CardTitle className="text-[10px] font-black tracking-[0.2em] text-olive-400 uppercase">{title}</CardTitle>
+                <div className="h-12 w-12 shrink-0 rounded-2xl bg-olive-50 border border-olive-100 flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform duration-500">
                     <Icon className={cn("h-6 w-6", iconColor)} />
                 </div>
             </CardHeader>
-            <CardContent className="px-6 pb-6">
-                <div className={cn("text-4xl font-black tracking-tight mb-1 font-sans", color)}>{value}</div>
-                {subValue && <p className="text-xs text-slate-500 font-medium">{subValue}</p>}
+            <CardContent className="px-8 pb-8">
+                <div className={cn("text-5xl font-black tracking-normal mb-2 uppercase", color)}>{value}</div>
+                {subValue && <p className="text-[10px] text-olive-500 font-black uppercase tracking-widest">{subValue}</p>}
             </CardContent>
         </Card>
     )

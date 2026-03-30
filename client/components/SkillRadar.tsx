@@ -13,7 +13,7 @@ const data = [
 
 export function SkillRadar() {
     return (
-        <div className="h-[500px] w-full p-4">
+        <div className="h-[500px] w-full p-14">
             <ResponsiveContainer width="100%" height="100%">
                 <RadarChart cx="50%" cy="50%" outerRadius="80%" data={data}>
                     <PolarGrid stroke="hsl(var(--border)/0.5)" />
