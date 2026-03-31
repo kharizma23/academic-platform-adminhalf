@@ -72,3 +72,27 @@ class Intervention(db.Model):
     description = db.Column(db.String)
     status = db.Column(db.String, default="Assigned")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+class AITest(db.Model):
+    __tablename__ = "ai_tests"
+    id = db.Column(db.String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    subject = db.Column(db.String)
+    topic = db.Column(db.String)
+    department = db.Column(db.String)
+    year = db.Column(db.Integer)
+    questions = db.Column(db.JSON)  # Stores list of question dicts
+    created_by = db.Column(db.String, db.ForeignKey("users.id"))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+class AITestSubmission(db.Model):
+    __tablename__ = "ai_test_submissions"
+    id = db.Column(db.String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    test_id = db.Column(db.String, db.ForeignKey("ai_tests.id"))
+    student_id = db.Column(db.String, db.ForeignKey("students_v2.id"))
+    answers = db.Column(db.JSON)  # Stores student answers
+    score = db.Column(db.Float)
+    ai_feedback = db.Column(db.Text)
+    submitted_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    test = db.relationship("AITest", backref=db.backref("submissions", lazy=True))
+    student = db.relationship("Student", backref=db.backref("ai_test_attempts", lazy=True))

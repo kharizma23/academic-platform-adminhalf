@@ -9,6 +9,40 @@ from flask_cors import CORS
 from dotenv import load_dotenv
 from sqlalchemy import text, func
 from datetime import datetime
+import json
+
+# ─── AI Assistant Mock Models ────────────────────────────────────────────────
+class AIAssistant:
+    @staticmethod
+    def detect_intent(message):
+        msg = message.lower()
+        if any(w in msg for w in ["generate", "question", "test", "create paper", "mcq"]):
+            return "question_generation"
+        if any(w in msg for w in ["student", "performance", "marks", "how is", "who is topper"]):
+            return "data_retrieval"
+        return "general_chat"
+
+    @staticmethod
+    def generate_questions(subject, topic, count=5, q_type="MCQ"):
+        # This would normally call an LLM API like Gemini or OpenAI
+        questions = []
+        for i in range(1, count + 1):
+            if q_type == "MCQ":
+                questions.append({
+                    "id": i,
+                    "question": f"Sample {q_type} Question {i} about {topic} in {subject}?",
+                    "options": ["Option A", "Option B", "Option C", "Option D"],
+                    "answer": "Option A",
+                    "explanation": f"This is why Option A is correct for {topic}."
+                })
+            else:
+                questions.append({
+                    "id": i,
+                    "question": f"Explain the concept of {topic} in {subject} (2 marks).",
+                    "answer": f"Standard definition of {topic}.",
+                    "marks": 2
+                })
+        return questions
 
 # ─── Simple in-memory cache ───────────────────────────────────────────────────
 _cache: dict = {}
@@ -43,7 +77,7 @@ app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 # ─── Initialize SQLAlchemy ───────────────────────────────────────────────────
-from models import db, User, Staff, Student, AcademicRecord, Feedback, Intervention
+from models import db, User, Staff, Student, AcademicRecord, Feedback, Intervention, AITest, AITestSubmission
 db.init_app(app)
 
 # ─── Create all tables if they don't exist ────────────────────────────────────
@@ -794,6 +828,131 @@ def get_consistency_engine():
     
     results.sort(key=lambda x: x["cgpa"], reverse=True)
     return jsonify(results)
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# 🤖 AI ACADEMIC ASSISTANT APIs ════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════════
+
+@app.route("/api/ai/chat", methods=["POST"])
+def ai_chat():
+    data = request.json
+    user_message = data.get("message", "")
+    
+    intent = AIAssistant.detect_intent(user_message)
+    
+    response = {
+        "intent": intent,
+        "message": "",
+        "data": None,
+        "suggestions": []
+    }
+    
+    if intent == "question_generation":
+        response["message"] = "I can help you generate a test. What subject and topic should I focus on?"
+        response["suggestions"] = ["Generate 5 MCQs on Data Structures", "Create a 2-mark quiz on Python"]
+    
+    elif intent == "data_retrieval":
+        # Example logic: if user asks for toppers
+        if "topper" in user_message.lower():
+            top_student = Student.query.join(User).order_by(Student.current_cgpa.desc()).first()
+            if top_student:
+                response["message"] = f"The current topper is {top_student.user.full_name} with a CGPA of {top_student.current_cgpa}."
+            else:
+                response["message"] = "I couldn't find any student data yet."
+        else:
+            response["message"] = "I can fetch student performance data. Ask me about a specific department or the top performers."
+    
+    else:
+        response["message"] = "Hello! I'm your Academic Assistant. I can generate question papers, fetch student data, or help you assign tests. How can I assist today?"
+        
+    return jsonify(response)
+
+@app.route("/api/ai/generate", methods=["POST"])
+def ai_generate_test():
+    data = request.json
+    subject = data.get("subject", "General")
+    topic = data.get("topic", "General Knowledge")
+    count = data.get("count", 5)
+    q_type = data.get("type", "MCQ")
+    
+    questions = AIAssistant.generate_questions(subject, topic, count, q_type)
+    return jsonify({
+        "subject": subject,
+        "topic": topic,
+        "questions": questions
+    })
+
+@app.route("/api/ai/evaluate", methods=["POST"])
+def ai_evaluate():
+    data = request.json
+    # Basic logic to compare student answer with actual answer
+    student_ans = data.get("student_answer", "").lower()
+    correct_ans = data.get("correct_answer", "").lower()
+    
+    # In a real AI app, this would use semantic similarity
+    if student_ans == correct_ans:
+        score = 100
+        feedback = "Perfect answer!"
+    elif any(word in student_ans for word in correct_ans.split()):
+        score = 60
+        feedback = "Partial match. Good effort but needs more detail."
+    else:
+        score = 10
+        feedback = "Incorrect. Review the core concepts."
+        
+    return jsonify({
+        "score": score,
+        "feedback": feedback
+    })
+
+@app.route("/api/ai/save-test", methods=["POST"])
+def ai_save_test():
+    data = request.json
+    new_test = AITest(
+        subject=data.get("subject"),
+        topic=data.get("topic"),
+        department=data.get("department"),
+        year=data.get("year"),
+        questions=data.get("questions"),
+        created_by=data.get("created_by")
+    )
+    db.session.add(new_test)
+    db.session.commit()
+    return jsonify({"message": "Test created successfully", "test_id": new_test.id})
+
+@app.route("/api/ai/submissions/<test_id>", methods=["GET"])
+def ai_get_submissions(test_id):
+    submissions = AITestSubmission.query.filter_by(test_id=test_id).all()
+    results = []
+    for sub in submissions:
+        student = Student.query.get(sub.student_id)
+        results.append({
+            "student_name": student.user.full_name if student and student.user else "Unknown",
+            "score": sub.score,
+            "feedback": sub.ai_feedback,
+            "submitted_at": sub.submitted_at.isoformat()
+        })
+    return jsonify(results)
+
+@app.route("/api/ai/tests", methods=["GET"])
+def ai_get_tests():
+    # Only show tests for a specific department/year if provided
+    dept = request.args.get("department")
+    year = request.args.get("year")
+    
+    query = AITest.query
+    if dept: query = query.filter_by(department=dept)
+    if year: query = query.filter_by(year=int(year))
+    
+    tests = query.all()
+    return jsonify([{
+        "id": t.id,
+        "subject": t.subject,
+        "topic": t.topic,
+        "department": t.department,
+        "year": t.year,
+        "created_at": t.created_at.isoformat()
+    } for t in tests])
 
 @app.route("/api/high-achievers/placement-ready", methods=["GET"])
 @_cached(ttl=60)
