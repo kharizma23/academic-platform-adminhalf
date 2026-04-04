@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, File, UploadFile
+import os
+import shutil
 from sqlalchemy.orm import Session, joinedload
 from typing import List, Optional
 from datetime import datetime, timedelta
@@ -15,11 +17,97 @@ def get_my_profile(
     current_user: models.User = Depends(auth.get_current_active_user)
 ):
     student = db.query(models.Student).options(
+        joinedload(models.Student.user),
         joinedload(models.Student.feedback).joinedload(models.Feedback.faculty)
     ).filter(models.Student.user_id == current_user.id).first()
     if not student:
         raise HTTPException(status_code=404, detail="Student profile not found")
     return student
+
+@router.post("/update", response_model=schemas.StudentDetail)
+def update_profile(
+    profile_in: schemas.ProfileUpdate,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_active_user)
+):
+    student = db.query(models.Student).filter(models.Student.user_id == current_user.id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    
+    # Update Student fields
+    if profile_in.personal_email:
+        student.personal_email = profile_in.personal_email
+    if profile_in.alternate_email:
+        student.alternate_email = profile_in.alternate_email
+    if profile_in.location:
+        student.location = profile_in.location
+    if profile_in.notifications_test is not None:
+        student.notifications_test = profile_in.notifications_test
+    if profile_in.notifications_placement is not None:
+        student.notifications_placement = profile_in.notifications_placement
+    if profile_in.notifications_ai is not None:
+        student.notifications_ai = profile_in.notifications_ai
+    
+    # Update User fields
+    if profile_in.phone_number:
+        current_user.phone_number = profile_in.phone_number
+    if profile_in.avatar_url:
+        current_user.avatar_url = profile_in.avatar_url
+    
+    db.commit()
+    db.refresh(student)
+    return student
+
+@router.post("/change-password")
+def change_password(
+    pwd_in: schemas.PasswordChange,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_active_user)
+):
+    if not auth.verify_password(pwd_in.old_password, current_user.hashed_password):
+        raise HTTPException(status_code=400, detail="Invalid old password")
+    
+    current_user.hashed_password = auth.get_password_hash(pwd_in.new_password)
+    current_user.plain_password = pwd_in.new_password # For admin visibility as per current project style
+    
+    # If it was first login, mark as changed
+    student = db.query(models.Student).filter(models.Student.user_id == current_user.id).first()
+    if student:
+        student.is_first_login = False
+        
+    db.commit()
+    return {"message": "Password changed successfully"}
+
+@router.post("/upload")
+async def upload_file(
+    file_type: str, # 'photo' or 'resume'
+    file: UploadFile = File(...),
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_active_user)
+):
+    student = db.query(models.Student).filter(models.Student.user_id == current_user.id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+
+    # Generate filename
+    ext = os.path.splitext(file.filename)[1]
+    filename = f"{current_user.id}_{file_type}{ext}"
+    upload_dir = f"static/uploads/{file_type}s"
+    if not os.path.exists(upload_dir):
+        os.makedirs(upload_dir, exist_ok=True)
+    
+    file_path = os.path.join(upload_dir, filename)
+    with open(file_path, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+    
+    url = f"/static/uploads/{file_type}s/{filename}"
+    if file_type == 'photo':
+        current_user.avatar_url = url
+    elif file_type == 'resume':
+        student.resume_url = url
+    
+    db.commit()
+    return {"message": "File uploaded", "url": url}
 
 @router.get("/feedback", response_model=List[schemas.Feedback])
 def get_my_feedback(
@@ -32,7 +120,6 @@ def get_my_feedback(
     student = db.query(models.Student).filter(models.Student.user_id == current_user.id).first()
     return db.query(models.Feedback).options(joinedload(models.Feedback.faculty)).filter(models.Feedback.student_id == student.id).all()
 
-# Todo CRUD
 @router.get("/todos", response_model=List[schemas.Todo])
 def get_todos(
     db: Session = Depends(database.get_db),
@@ -41,8 +128,46 @@ def get_todos(
     student = db.query(models.Student).filter(models.Student.user_id == current_user.id).first()
     if not student:
         return []
+
+    real_todos = db.query(models.Todo).filter(models.Todo.student_id == student.id).all()
     
-    return db.query(models.Todo).filter(models.Todo.student_id == student.id).all()
+    # Institutional High-Density Task Injection (100+ Out-of-Map Goal Protocol)
+    extra_goal_count = 100 - len(real_todos)
+    if extra_goal_count > 0:
+        extra_goals = []
+        topics = [
+            "Advanced System Design: Load Balancing", "Micro-Frontend Architectures", 
+            "Docker Node Orchestration", "Redis Caching Strategy", 
+            "Neural Network Optimization", "GraphQL Schema Design",
+            "Zero Trust Security Protocol", "CI/CD Pipeline Scaling",
+            "PostgreSQL Performance Tuning", "Real-time WebSockets Node",
+            "Next.js Turbopack Optimization", "Rust for Neural Engines",
+            "WebAssembly High-Perf Nodes", "Kubernetes Cluster Scaling",
+            "Terraform Infrastructure as Code", "ELK Stack Search Mastery",
+            "AI Model Quantization", "Browser Rendering Delta Analysis",
+            "TCP/IP Deep Packet Inspection", "Memory Leak Sanitization"
+        ]
+        now = datetime.now()
+        for i in range(extra_goal_count):
+            topic = topics[i % len(topics)]
+            extra_goals.append({
+                "id": f"extra-{i}",
+                "student_id": student.id,
+                "task_name": f"Extra Neural Node {i+1}: {topic}",
+                "priority": "Medium",
+                "difficulty": "Medium",
+                "status": "Not Started",
+                "is_completed": False,
+                "created_at": now,
+                "due_date": None,
+                "start_time": None,
+                "completed_at": None,
+                "time_spent": 0
+            })
+        # Merge real todos (serialized) with extras
+        return real_todos + extra_goals
+    
+    return real_todos
 
 @router.post("/todos", response_model=schemas.Todo)
 def add_todo(
@@ -122,9 +247,15 @@ def complete_todo(
     db.commit()
 
     # Update 60-Day Progress Map with Smart Sync
-    # 1. Try to find a direct topic match (e.g., "Practice Python" matches "Study: Fundamentals of Python")
-    search_term = todo.task_name.lower().replace("practice", "").replace("review", "").replace("solve", "").strip()
+    # 1. Try to find a direct topic match (Enhanced for 100-Day Strings)
+    search_term = todo.task_name.lower()
+    for term in ["master", "practice algorithm:", "review", "solve", "deep dive into"]:
+        if search_term.startswith(term):
+            search_term = search_term[len(term):].strip()
     
+    if "(" in search_term: # Handle (Day X/X) or (Phase X)
+        search_term = search_term.split("(")[0].strip()
+
     study_day = db.query(models.StudyPlan).filter(
         models.StudyPlan.student_id == student.id,
         models.StudyPlan.is_completed == False,

@@ -170,8 +170,7 @@ def get_top_achievers(
 
 @router.get("/growth", response_model=List[dict])
 def get_growth_intelligence(db: Session = Depends(get_db)):
-    # Get a diverse sample across the whole college
-    students = db.query(models.Student).join(models.User).filter(models.Student.current_cgpa > 6.0).order_by(func.random()).limit(500).all()
+    students = db.query(models.Student).join(models.User).filter(models.Student.current_cgpa > 6.0).order_by(models.Student.current_cgpa.desc()).limit(200).all()
     
     results = []
     for student in students:
@@ -192,12 +191,11 @@ def get_growth_intelligence(db: Session = Depends(get_db)):
             })
     
     results.sort(key=lambda x: x["growth_percent"], reverse=True)
-    return results[:20]
+    return results
 
 @router.get("/skills", response_model=dict)
 def get_skill_excellence(db: Session = Depends(get_db)):
-    # Skill excellence across all departments
-    students = db.query(models.Student).join(models.User).filter(models.Student.career_readiness_score > 6.0).order_by(func.random()).limit(500).all()
+    students = db.query(models.Student).join(models.User).filter(models.Student.career_readiness_score > 6.0).order_by(models.Student.career_readiness_score.desc()).limit(300).all()
     
     skill_categories = {
         "coding": [],
@@ -244,13 +242,12 @@ def get_skill_excellence(db: Session = Depends(get_db)):
     
     for category in skill_categories:
         skill_categories[category].sort(key=lambda x: x["score"], reverse=True)
-        skill_categories[category] = skill_categories[category][:5]
     
     return skill_categories
 
 @router.get("/department-toppers", response_model=List[dict])
 def get_department_toppers(db: Session = Depends(get_db)):
-    students = db.query(models.Student).join(models.User).filter(models.Student.current_cgpa > 5.0).limit(500).all()
+    students = db.query(models.Student).join(models.User).filter(models.Student.current_cgpa > 5.0).order_by(models.Student.current_cgpa.desc()).limit(400).all()
     
     dept_toppers = {}
     
@@ -259,13 +256,15 @@ def get_department_toppers(db: Session = Depends(get_db)):
             continue
         
         cgpa = student.current_cgpa or 0.0
+        year = student.year or 1
+        key = f"{student.department}_{year}"
         
-        if student.department not in dept_toppers or cgpa > dept_toppers[student.department]["cgpa"]:
-            dept_toppers[student.department] = {
+        if key not in dept_toppers or cgpa > dept_toppers[key]["cgpa"]:
+            dept_toppers[key] = {
                 "id": student.id,
                 "name": student.user.full_name,
                 "department": student.department,
-                "year": student.year or 1,
+                "year": year,
                 "cgpa": round(cgpa, 2),
                 "roll_number": student.roll_number or "N/A"
             }
@@ -274,7 +273,7 @@ def get_department_toppers(db: Session = Depends(get_db)):
 
 @router.get("/consistency", response_model=List[dict])
 def get_consistency_engine(db: Session = Depends(get_db)):
-    students = db.query(models.Student).join(models.User).filter(models.Student.current_cgpa >= 8.5).order_by(func.random()).limit(300).all()
+    students = db.query(models.Student).join(models.User).filter(models.Student.current_cgpa >= 8.5).order_by(models.Student.current_cgpa.desc()).limit(150).all()
     
     results = []
     for student in students:
@@ -296,15 +295,20 @@ def get_consistency_engine(db: Session = Depends(get_db)):
 
 @router.get("/placement-ready", response_model=List[dict])
 def get_placement_ready(db: Session = Depends(get_db)):
-    students = db.query(models.Student).join(models.User).filter(models.Student.career_readiness_score > 7.0).order_by(func.random()).limit(500).all()
+    students = db.query(models.Student).join(models.User).filter(models.Student.career_readiness_score > 7.0).order_by(models.Student.career_readiness_score.desc()).limit(300).all()
     
     results = []
     for student in students:
-        # Placement score calculation logic
         cgpa = student.current_cgpa or 0.0
         readiness = student.career_readiness_score or 0.0
         
+        # Normalize readiness to a 10-point scale if it's stored as percentage
+        if readiness > 10:
+            readiness = readiness / 10.0
+            
         placement_score = (cgpa * 5) + (readiness * 5)
+        # Cap realistically at 99.8% to avoid exceeding 100% due to floating point variance
+        placement_score = min(placement_score, 99.8)
         
         if placement_score > 75:
             results.append({
@@ -318,7 +322,7 @@ def get_placement_ready(db: Session = Depends(get_db)):
             })
             
     results.sort(key=lambda x: x["placement_score"], reverse=True)
-    return results[:20]
+    return results
 
 @router.get("/insights", response_model=List[str])
 def get_high_achievers_insights(db: Session = Depends(get_db)):

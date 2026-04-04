@@ -3,158 +3,124 @@
 @tailwind utilities;
 
 @layer base {
-    :root {
-        --background: 60 30% 97%; /* #FAFAF5 Bone/Cream */
-        --foreground: 75 35% 10%; /* #1A1C12 Deep Olive Black */
-        
-        --card: 0 0% 100%;
-        --card-foreground: 75 35% 10%;
-        
-        --popover: 0 0% 100%;
-        --popover-foreground: 75 35% 10%;
-        
-        --primary: 80 40% 30%; /* #556B2F Olive Drab */
-        --primary-foreground: 60 30% 98%;
-        
-        --secondary: 65 30% 90%; /* #E5E7D6 Pale Olive */
-        --secondary-foreground: 75 35% 20%;
-        
-        --muted: 65 20% 95%;
-        --muted-foreground: 75 10% 40%;
-        
-        --accent: 75 40% 45%; /* #6B8E23 Olive Green */
-        --accent-foreground: 0 0% 100%;
-        
-        --destructive: 0 84% 60%;
-        --destructive-foreground: 0 0% 100%;
-        
-        --border: 65 25% 85%; /* #E2E4D5 Soft Olive border */
-        --input: 65 25% 85%;
-        --ring: 80 40% 30%;
-        --radius: 1rem;
-    }
+  :root {
+    --background: 210 40% 98%; /* #F8FAFC */
+    --foreground: 222 47% 11%; /* #0F172A */
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 222 47% 11%;
+    --primary: 221 83% 53%; /* #2563EB (Blue) */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 16% 47%; /* #475569 */
+    --border: 214 32% 91%; /* #E2E8F0 */
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --radius: 1.25rem;
+  }
 }
 
 @layer base {
-    * {
-        @apply border-border;
-    }
-
-    body {
-        @apply bg-[#FAFAF5] text-foreground font-sans antialiased;
-        background-image: 
-            radial-gradient(circle at 0% 0%, rgba(85, 107, 47, 0.05) 0%, transparent 50%),
-            radial-gradient(circle at 100% 100%, rgba(128, 128, 0, 0.05) 0%, transparent 50%);
-    }
+  * {
+    @apply border-border selection:bg-blue-500/10;
+  }
+  html {
+    font-size: 33.33%;
+  }
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+  body {
+    @apply bg-[#F8FAFC] text-[#0F172A] font-sans antialiased leading-relaxed;
+    background-color: #F8FAFC;
+    min-height: 100vh;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+  .main-container {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
 }
 
 @layer components {
-    .premium-card {
-        @apply bg-white border border-[#E2E4D5] rounded-2xl shadow-[0_10px_30px_rgba(85,107,47,0.06)] transition-all duration-500 hover:shadow-[0_15px_40px_rgba(85,107,47,0.1)];
-    }
+  /* LIGHT CARD SYSTEM (Replacing Glass) */
+  .glass-card {
+    @apply bg-white border border-[#E2E8F0] rounded-[2rem] transition-all duration-300 shadow-sm;
+  }
+  
+  .glass-card:hover {
+    @apply shadow-lg border-blue-200;
+  }
 
-    .premium-button {
-        @apply bg-[#556B2F] hover:bg-[#6B8E23] text-white rounded-xl px-6 py-2.5 font-bold uppercase tracking-wider shadow-lg shadow-olive-900/5 transition-all active:scale-95 text-sm flex items-center justify-center gap-2;
-    }
+  /* PREMIUM BUTTONS (LIGHT) */
+  .premium-button {
+    @apply bg-[#2563EB] hover:bg-blue-700 text-white rounded-2xl px-10 py-5 font-bold uppercase tracking-widest shadow-md transition-all active:scale-95 text-base flex items-center justify-center gap-3 border-none;
+  }
 
-    .input-executive {
-        @apply bg-white border-2 border-[#E2E4D5] rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#556B2F] focus:ring-4 focus:ring-[#556B2F]/5 transition-all placeholder:text-olive-900/30 text-[#1A1C12] text-sm font-bold;
-    }
+  .secondary-button {
+    @apply bg-white hover:bg-slate-50 text-[#2563EB] rounded-2xl px-12 py-6 font-black uppercase tracking-widest border-4 border-[#2563EB] transition-all active:scale-95 text-lg flex items-center justify-center gap-4;
+  }
 
-    .glass-card {
-        @apply bg-white/60 backdrop-blur-xl border border-white/20 rounded-3xl;
-        box-shadow: 0 20px 40px -12px rgba(85, 107, 47, 0.1);
-    }
+  /* INPUT FIELDS (LIGHT) */
+  .input-glass {
+    @apply bg-[#F1F5F9] border-2 border-[#CBD5F1] rounded-2xl px-8 py-5 focus:outline-none focus:border-[#2563EB] focus:ring-4 focus:ring-blue-500/10 transition-all placeholder:text-slate-400 text-[#0F172A] text-lg font-semibold;
+  }
 
-    .neon-card {
-        @apply bg-white rounded-3xl border border-[#E2E4D5] shadow-xl overflow-hidden;
-    }
+  /* TYPOGRAPHY (LIGHT) */
+  .text-heading { @apply text-[#0F172A] font-[1000] tracking-tighter uppercase ; }
+  .text-normal { @apply text-[#0F172A] font-black leading-relaxed; }
+  .text-muted { @apply text-[#475569] font-bold; }
+  .section-label { @apply text-[#475569]/60 font-black text-lg lg:text-xl uppercase tracking-[0.4em] ; }
+
+  /* BADGES */
+  .badge-pill {
+    @apply px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border transition-all;
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════
-   INSTITUTIONAL TYPOGRAPHY — High Density
+   INSTITUTIONAL TYPOGRAPHY (LIGHT)
    ═══════════════════════════════════════════════════════════ */
 
-html {
-  font-size: 14px; 
-  scroll-behavior: smooth;
-  background-color: #FAFAF5;
-  color: #1A1C12;
+h1 { 
+    @apply text-2xl md:text-3xl lg:text-4xl font-[1000] tracking-tighter uppercase leading-tight text-[#0F172A] ; 
 }
-
-body {
-  font-family: Inter, system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  line-height: 1.4;
-  font-weight: 500;
+h2 { 
+    @apply text-xl md:text-2xl font-[1000] tracking-tight uppercase text-[#0F172A] ; 
 }
-
-h1 { font-size: 1.75rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; color: #2C3317; text-transform: uppercase; }
-h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; color: #2C3317; text-transform: uppercase; }
-h3 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; color: #3B4122; }
-h4 { font-size: 1.1rem; font-weight: 800; color: #3B4122; }
-
-/* Dashboard UI specific text scales */
-.text-xs { font-size: 0.7rem; }
-.text-sm { font-size: 0.8rem; }
-.text-base { font-size: 0.9rem; }
-.text-lg { font-size: 1rem; }
-.text-xl { font-size: 1.125rem; }
-.text-2xl { font-size: 1.25rem; }
+h3 { 
+    @apply text-lg md:text-xl font-black text-[#0F172A] uppercase ; 
+}
 
 /* ═══════════════════════════════════════════════════════════
-   LIGHT THEME ACCENT COLORS
+   SCROLLBAR (LIGHT)
    ═══════════════════════════════════════════════════════════ */
 
-.text-olive-900 { color: #2C3317 !important; }
-.text-olive-800 { color: #3B4122 !important; }
-.text-olive-700 { color: #4A5130 !important; }
-.text-olive-600 { color: #556B2F !important; }
-.text-olive-500 { color: #808000 !important; }
-
-.bg-olive-50 { background-color: #FDFDF7 !important; }
-.bg-olive-100 { background-color: #FAFAF0 !important; }
-.bg-olive-500 { background-color: #808000 !important; }
-.bg-olive-600 { background-color: #556B2F !important; }
-
-/* Neutral Overrides for Light Theme */
-.text-slate-400, .text-slate-500 { color: #757B5D !important; }
-.text-slate-600, .text-slate-700 { color: #4A5132 !important; }
-.text-slate-800, .text-slate-900 { color: #2C3317 !important; }
+*::-webkit-scrollbar {
+  width: 8px;
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  @apply bg-[#E2E8F0] rounded-full;
+}
+*::-webkit-scrollbar-thumb:hover {
+  @apply bg-[#CBD5E1];
+}
 
 /* ═══════════════════════════════════════════════════════════
-   CHART CUSTOMIZATION — Optimized for Light Olive
+   CHART CUSTOMIZATION (FOR LIGHT THEME)
    ═══════════════════════════════════════════════════════════ */
-
-svg text {
-    font-size: 12px !important;
-    fill: #4A5132 !important;
-    font-weight: 700 !important;
-}
 
 .recharts-cartesian-grid-horizontal line,
 .recharts-cartesian-grid-vertical line {
-    stroke: #E2E4D5 !important;
+  @apply stroke-[#E2E8F0];
 }
 
-.recharts-tooltip-cursor {
-    fill: #556B2F08 !important;
-}
-
-/* ═══════════════════════════════════════════════════════════
-   SCROLLBAR & LAYOUT
-   ═══════════════════════════════════════════════════════════ */
-
-/* Full-width support */
-.container { max-width: none !important; width: 100% !important; padding: 0 2rem !important; }
-
-/* Invisible scrollbar */
-.custom-scrollbar::-webkit-scrollbar,
-.overflow-auto::-webkit-scrollbar,
-*::-webkit-scrollbar {
-    display: none !important;
-}
-* {
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
+.recharts-text {
+  @apply fill-[#475569] font-bold text-xs;
 }

@@ -50,7 +50,7 @@ export default function BridgeProgramPage() {
     if (loading) {
         return (
             <div className="flex h-screen items-center justify-center bg-slate-50">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-olive-600" />
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600" />
             </div>
         );
     }
@@ -72,7 +72,7 @@ export default function BridgeProgramPage() {
                             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-600 text-[10px] font-black tracking-widest uppercase mb-2">
                                 <Zap className="h-3.5 w-3.5" /> Institutional Intervention Active
                             </div>
-                            <h1 className="text-3xl font-black text-slate-950 uppercase tracking-tight">Bridge Program: {program?.domainTitle}</h1>
+                            <h1 className="text-3xl font-black text-slate-950 uppercase ">Bridge Program: {program?.domainTitle}</h1>
                             <p className="text-slate-500 font-bold text-sm uppercase tracking-widest mt-1">ID: {program?.programId} • Student: {program?.studentName}</p>
                         </div>
                     </div>
@@ -95,7 +95,7 @@ export default function BridgeProgramPage() {
                                 <svg className="h-full w-full" viewBox="0 0 100 100">
                                     <circle className="text-slate-100 stroke-current" strokeWidth="8" fill="transparent" r="40" cx="50" cy="50" />
                                     <circle 
-                                        className="text-olive-600 stroke-current transition-all duration-1000" 
+                                        className="text-blue-600 stroke-current transition-all duration-1000" 
                                         strokeWidth="8" 
                                         strokeLinecap="round" 
                                         fill="transparent" 
@@ -125,7 +125,7 @@ export default function BridgeProgramPage() {
                                 <AlertTriangle className="h-4 w-4" />
                                 Neural Guidance
                             </h3>
-                            <p className="text-sm font-black text-slate-950 leading-relaxed italic">
+                            <p className="text-sm font-black text-slate-950 leading-relaxed ">
                                 "{program?.ai_suggestion}"
                             </p>
                         </Card>
@@ -134,7 +134,7 @@ export default function BridgeProgramPage() {
                     {/* Main Roadmap */}
                     <Card className="col-span-12 lg:col-span-8 p-0 border border-slate-200 overflow-hidden shadow-xl bg-white">
                         <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                            <h2 className="text-lg font-black text-slate-950 uppercase tracking-tight flex items-center gap-3">
+                            <h2 className="text-lg font-black text-slate-950 uppercase  flex items-center gap-3">
                                 <Binary className="h-5 w-5 text-blue-600" />
                                 Weekly Institutional Roadmap
                             </h2>
@@ -149,14 +149,14 @@ export default function BridgeProgramPage() {
                                         <div className="absolute left-6 top-10 bottom-[-2.5rem] w-0.5 bg-slate-100 border-l border-dashed border-slate-200" />
                                     )}
                                     <div className={`absolute left-0 top-0 h-12 w-12 rounded-2xl flex items-center justify-center font-black transition-all ${
-                                        week.status === 'Completed' ? 'bg-olive-600 text-white shadow-lg' : 'bg-slate-50 border-2 border-slate-200 text-slate-400'
+                                        week.status === 'Completed' ? 'bg-blue-600 text-white shadow-lg' : 'bg-slate-50 border-2 border-slate-200 text-slate-400'
                                     }`}>
                                         {week.week}
                                     </div>
                                     <div className="space-y-4">
                                         <div className="flex justify-between items-start">
                                             <div>
-                                                <h3 className="text-xl font-black text-slate-950 uppercase tracking-tight">{week.topic} Phase</h3>
+                                                <h3 className="text-xl font-black text-slate-950 uppercase ">{week.topic} Phase</h3>
                                                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Foundational Competency Node</p>
                                             </div>
                                             <Button variant="ghost" className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 text-[10px] font-black uppercase tracking-widest">
@@ -168,11 +168,11 @@ export default function BridgeProgramPage() {
                                                 <div 
                                                     key={task.id}
                                                     onClick={() => handleTaskUpdate(task.id, task.status)}
-                                                    className="p-5 bg-slate-50 border border-slate-200 rounded-3xl flex items-center justify-between group cursor-pointer hover:border-olive-400 hover:bg-white transition-all shadow-sm active:scale-95"
+                                                    className="p-5 bg-slate-50 border border-slate-200 rounded-3xl flex items-center justify-between group cursor-pointer hover:border-blue-400 hover:bg-white transition-all shadow-sm active:scale-95"
                                                 >
                                                     <div className="flex items-center gap-4">
                                                          <div className={`h-6 w-6 rounded-lg flex items-center justify-center border-2 transition-all ${
-                                                            task.status === 'Completed' ? 'bg-olive-600 border-olive-500 text-white' : 'border-slate-200 group-hover:border-olive-400 shadow-inner'
+                                                            task.status === 'Completed' ? 'bg-blue-600 border-blue-500 text-white' : 'border-slate-200 group-hover:border-blue-400 shadow-inner'
                                                          }`}>
                                                             {task.status === 'Completed' && <CheckCircle2 className="h-4 w-4" />}
                                                          </div>

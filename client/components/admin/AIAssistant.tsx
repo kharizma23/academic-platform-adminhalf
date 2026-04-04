@@ -1,183 +1,308 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Send, Bot, User, Sparkles, PlusCircle, CheckCircle, Brain, BookOpen } from "lucide-react";
+import { ArrowLeft, Send, Bot, User, Sparkles, PlusCircle, CheckCircle, Brain, BookOpen, Layers, Target, Users, Loader2 } from "lucide-react";
+import { robustFetch } from "@/lib/cache";
+
+
 
 interface Message {
-  role: "user" | "ai";
-  content: string;
-  intent?: "question_generation" | "data_retrieval" | "general_chat";
-  data?: any;
+ role: "user" | "ai";
+ content: string;
+ intent?: "question_generation" | "data_retrieval" | "general_chat";
+ data?: any;
+ suggestions?: string[];
 }
 
 export default function AIAssistant() {
-  const [messages, setMessages] = useState<Message[]>([
-    { role: "ai", content: "Hello Admin! I'm your Academic Assistant. How can I help you today? I can generate tests, analyze student performance, or answer questions." }
-  ]);
-  const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [showTestConfig, setShowTestConfig] = useState(false);
-  const [generatedQuestions, setGeneratedQuestions] = useState<any[]>([]);
-  const chatEndRef = useRef<HTMLDivElement>(null);
+ const [messages, setMessages] = useState<Message[]>([
+ { role: "ai", content: "Hello Admin! I'm your AI Academic Assistant. I can help you generate question papers, fetch student rankings, and evaluate submissions. How can I help you today?" }
+ ]);
+ const [input, setInput] = useState("");
+ const [loading, setLoading] = useState(false);
+ 
+ // Test Creation State
+ const [testConfig, setTestConfig] = useState<any>(null);
+ const [isAssigning, setIsAssigning] = useState(false);
+ 
+ const chatEndRef = useRef<HTMLDivElement>(null);
+ const API_BASE = "http://127.0.0.1:8000/api";
 
-  const scrollToBottom = () => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+ const [sessionId, setSessionId] = useState("");
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+ useEffect(() => {
+ setSessionId(Math.random().toString(36).substring(7).toUpperCase());
+ }, []);
 
-  const handleSend = async () => {
-    if (!input.trim()) return;
+ const scrollToBottom = () => {
+ chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+ };
 
-    const userMsg: Message = { role: "user", content: input };
-    setMessages((prev) => [...prev, userMsg]);
-    setInput("");
-    setLoading(true);
+ useEffect(() => {
+ scrollToBottom();
+ }, [messages]);
 
-    try {
-      const res = await fetch("http://localhost:5000/api/ai/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: input }),
-      });
-      const data = await res.json();
-      
-      const aiMsg: Message = { 
-        role: "ai", 
-        content: data.message, 
-        intent: data.intent 
-      };
-      
-      setMessages((prev) => [...prev, aiMsg]);
+ const handleSend = async (forcedMsg?: string) => {
+ const messageToSend = forcedMsg || input;
+ if (!messageToSend.trim()) return;
 
-      // If intent is question generation, trigger a mock generation for better UI flow
-      if (data.intent === "question_generation") {
-        setLoading(true);
-        const genRes = await fetch("http://localhost:5000/api/ai/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ subject: "Data Structures", topic: "Recursion" }),
-        });
-        const genData = await genRes.json();
-        setGeneratedQuestions(genData.questions);
-        setShowTestConfig(true);
-      }
-    } catch (err) {
-      console.error(err);
-      setMessages((prev) => [...prev, { role: "ai", content: "Sorry, I'm having trouble connecting to the neural brain." }]);
-    } finally {
-      setLoading(false);
-    }
-  };
+ const userMsg: Message = { role: "user", content: messageToSend };
+ setMessages((prev) => [...prev, userMsg]);
+ if (!forcedMsg) setInput("");
+ setLoading(true);
 
-  const handleSaveTest = async () => {
-    // Mock save
-    alert("Test assigned to 3rd Year CSE students successfully!");
-    setShowTestConfig(false);
-    setMessages(prev => [...prev, { role: "ai", content: "✅ Test successfully created and assigned to the students." }]);
-  };
+ try {
+ const res = await robustFetch(`${API_BASE}/ai/chat`, {
+ method: "POST",
+ headers: { "Content-Type": "application/json" },
+ body: JSON.stringify({ message: messageToSend }),
+ });
+ const data = await res.json();
+ 
+ if (res.status !== 200) {
+ setMessages((prev) => [...prev, { role: "ai", content: `Neural Node Error (${res.status}): ${data.message || "Failed"}` }]);
+ setLoading(false);
+ return;
+ }
 
-  return (
-    <div className="flex flex-col h-[calc(100vh-120px)] bg-slate-950 text-slate-100 rounded-3xl border border-slate-800 shadow-2xl overflow-hidden font-sans">
-      {/* Header */}
-      <div className="p-6 border-b border-slate-800 bg-slate-900/50 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-emerald-500/20 rounded-xl">
-            <Sparkles className="w-6 h-6 text-emerald-400" />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold tracking-tight">Academic Intelligence</h2>
-            <p className="text-xs text-slate-400 font-medium">Powered by Gemini Logic</p>
-          </div>
-        </div>
-        <div className="px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-[10px] font-bold uppercase tracking-widest">
-          Live Connection
-        </div>
-      </div>
+ const aiResponse = data.message || "No signal received.";
+ const aiIntent = data.intent || "general_chat";
 
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-hide">
-        {messages.map((msg, i) => (
-          <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-            <div className={`flex gap-4 max-w-[80%] ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
-              <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${msg.role === "user" ? "bg-slate-700" : "bg-emerald-600 shadow-lg shadow-emerald-900/40"}`}>
-                {msg.role === "user" ? <User size={16} /> : <Bot size={16} />}
-              </div>
-              <div className={`p-4 rounded-2xl ${msg.role === "user" ? "bg-slate-800 text-slate-100 rounded-tr-none" : "bg-slate-900/80 border border-slate-800 rounded-tl-none"}`}>
-                <p className="text-sm leading-relaxed">{msg.content}</p>
-                
-                {msg.role === "ai" && showTestConfig && i === messages.length - 1 && (
-                  <div className="mt-4 p-4 bg-emerald-500/5 border border-emerald-500/20 rounded-xl space-y-3">
-                    <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-widest">Suggested Test Configuration</h4>
-                    <div className="text-xs text-slate-300">
-                      <p>Subject: <span className="text-white font-semibold">Data Structures</span></p>
-                      <p>Topic: <span className="text-white font-semibold">Binary Search Trees</span></p>
-                      <p>Count: <span className="text-white font-semibold">5 Questions</span></p>
-                    </div>
-                    <button 
-                      onClick={handleSaveTest}
-                      className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-all text-xs font-bold shadow-lg"
-                    >
-                      <PlusCircle size={14} /> Assign to Students
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        ))}
-        {loading && (
-          <div className="flex justify-start">
-            <div className="flex gap-4 items-center animate-pulse">
-              <div className="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center">
-                <Bot size={16} />
-              </div>
-              <div className="h-4 w-12 bg-slate-800 rounded-full" />
-            </div>
-          </div>
-        )}
-        <div ref={chatEndRef} />
-      </div>
+ const newAiMsg: Message = { 
+ role: "ai", 
+ content: aiResponse, 
+ intent: aiIntent, 
+ data: data.data,
+ suggestions: data.suggestions || []
+ };
+ 
+ setMessages((prev) => [...prev, newAiMsg]);
 
-      {/* Quick Suggestions */}
-      <div className="px-6 flex gap-2 overflow-x-auto pb-4 scrollbar-hide">
-        {[
-          "Generate MCQ for Python",
-          "Identify topper of IT 2nd Year",
-          "Analyze CSE department marks",
-          "Create a 2-mark quiz on UI/UX"
-        ].map((s, i) => (
-          <button 
-            key={i} 
-            onClick={() => setInput(s)}
-            className="whitespace-nowrap px-4 py-2 bg-slate-900 border border-slate-800 rounded-full text-xs text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
-          >
-            {s}
-          </button>
-        ))}
-      </div>
+ // If intent is question generation, set the config for the UI
+ if (aiIntent === "question_generation" && data.data?.questions) {
+ setTestConfig({
+ subject: data.data.subject,
+ topic: data.data.topic,
+ questions: data.data.questions,
+ department: "CSE", // Default
+ year: 3, // Default
+ title: `${data.data.subject} AI Generated Quiz`
+ });
+ }
+ } catch (err) {
+ console.error(err);
+ setMessages((prev) => [...prev, { role: "ai", content: "Sorry, I'm having trouble connecting to the neural brain. Is the Flask backend running?" }]);
+ } finally {
+ setLoading(false);
+ }
+ };
 
-      {/* Input Area */}
-      <div className="p-6 bg-slate-900/50 border-t border-slate-800">
-        <div className="flex items-center gap-3 bg-slate-900 rounded-2xl border border-slate-800 focus-within:border-emerald-500/50 p-2 pl-4 transition-all shadow-inner">
-          <input
-            type="text"
-            className="flex-1 bg-transparent border-none focus:outline-none text-sm text-slate-100 placeholder:text-slate-500"
-            placeholder="Ask anything... (e.g., 'Generate 5 MCQs on React')"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleSend()}
-          />
-          <button 
-            onClick={handleSend}
-            className="p-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition-all shadow-lg active:scale-95"
-          >
-            <Send size={18} />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+ const handleCreateAndAssign = async () => {
+ if (!testConfig) return;
+ setIsAssigning(true);
+
+ try {
+ const token = localStorage.getItem('token');
+ const res = await fetch(`${API_BASE}/ai/save-generated-test`, {
+ method: 'POST',
+ headers: {
+ 'Content-Type': 'application/json',
+ 'Authorization': `Bearer ${token}`
+ },
+ body: JSON.stringify({
+ title: testConfig.title,
+ subject: testConfig.subject,
+ topic: testConfig.topic,
+ questions: testConfig.questions
+ })
+ });
+ 
+ const data = await res.json();
+ 
+ if (res.ok) {
+ setMessages(prev => [...prev, { 
+ role: "ai", 
+ content: `✅ Test Node Executed. "${testConfig.title}" has been successfully committed to the institutional archive and assigned to students.` 
+ }]);
+ setTestConfig(null);
+ } else {
+ alert(data.detail || "Neural handshake failure during deployment.");
+ }
+ } catch (err) {
+ console.error(err);
+ alert("Failed to create and assign test.");
+ } finally {
+ setIsAssigning(false);
+ }
+ };
+
+ return (
+ <div className="flex flex-col h-[calc(100vh-140px)] bg-slate-950 text-slate-100 rounded-[2.5rem] border border-slate-800 shadow-2xl overflow-hidden font-sans relative">
+ {/* Header Section */}
+ <div className="p-8 bg-slate-900/50 border-b border-white/5 flex items-center justify-between backdrop-blur-xl">
+ <div className="flex items-center gap-4">
+ <button 
+ onClick={() => window.location.href = '/admin'}
+ className="p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-all border border-white/5 group"
+ >
+ <ArrowLeft className="w-5 h-5 text-slate-400 group-hover:text-emerald-400" />
+ </button>
+ <div>
+ <h1 className="text-4xl font-black font-black  uppercase flex items-center gap-2">
+ AI Exam Center <Sparkles size={16} className="text-emerald-500 animate-pulse" />
+ </h1>
+ <p className="text-3xl font-black font-black font-black text-slate-500 uppercase tracking-widest">Autonomous Assessment Protocol v4.0</p>
+ </div>
+ </div>
+ <div className="flex gap-3">
+ <div className="px-5 py-2 bg-slate-800/50 rounded-xl text-3xl font-black font-black font-black uppercase tracking-widest border border-white/5">
+ Verification Node
+ </div>
+ <div className="px-5 py-2 bg-emerald-600/20 text-emerald-400 border border-emerald-500/20 rounded-xl text-3xl font-black font-black font-black uppercase tracking-widest shadow-lg shadow-emerald-900/30">
+ Neural Link: Active
+ </div>
+ </div>
+ </div>
+
+ {/* Messages */}
+ <div className="flex-1 overflow-y-auto p-8 space-y-10 scrollbar-hide">
+ {messages.map((msg, i) => (
+ <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"} animate-in fade-in slide-in-from-bottom-4 duration-500`}>
+ <div className={`flex gap-6 max-w-[85%] ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
+ <div className={`flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center shadow-2xl transition-transform hover:scale-110 ${msg.role === "user" ? "bg-slate-800 border border-slate-700" : "bg-gradient-to-br from-emerald-600 to-teal-700 border border-emerald-400/30"}`}>
+ {msg.role === "user" ? <User size={24} className="text-slate-300" /> : <Bot size={24} className="text-white" />}
+ </div>
+ <div className="space-y-4">
+ <div className={`p-6 rounded-[2rem] backdrop-blur-xl ${msg.role === "user" ? "bg-slate-800/80 text-slate-100 rounded-tr-none border border-slate-700/50 shadow-xl" : "bg-white/5 border border-white/10 rounded-tl-none leading-relaxed text-slate-200 shadow-2xl"}`}>
+ <p className="text-[15px]  whitespace-pre-wrap">{msg.content}</p>
+ </div>
+
+ {/* Question Generation View */}
+ {msg.intent === "question_generation" && testConfig && i === messages.length - 1 && (
+ <div className="p-6 bg-slate-900/60 border border-emerald-500/30 rounded-[2.5rem] space-y-6 shadow-2xl backdrop-blur-2xl animate-in zoom-in-95 duration-500 ring-1 ring-emerald-500/20">
+ <div className="flex items-center justify-between pb-4 border-b border-white/10">
+ <div className="flex items-center gap-3">
+ <div className="p-2 bg-emerald-500/20 rounded-xl">
+ <Layers size={18} className="text-emerald-400" />
+ </div>
+ <h4 className="text-2xl font-black font-black text-white uppercase tracking-wider">Test Configuration</h4>
+ </div>
+ <span className="px-3 py-1 bg-emerald-500/10 rounded-full text-3xl font-black font-black font-black text-emerald-400 uppercase">{testConfig.questions.length} Questions</span>
+ </div>
+
+ <div className="grid grid-cols-2 gap-4">
+ <div className="space-y-1.5">
+ <label className="text-3xl font-black font-black font-black text-slate-500 uppercase ml-1">Title</label>
+ <input 
+ type="text" 
+ className="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-3 text-4xl font-black font-black focus:border-emerald-500 transition-all outline-none"
+ value={testConfig.title}
+ onChange={(e) => setTestConfig({...testConfig, title: e.target.value})}
+ />
+ </div>
+ <div className="space-y-1.5">
+ <label className="text-3xl font-black font-black font-black text-slate-500 uppercase ml-1">Department</label>
+ <select 
+ className="w-full bg-slate-950 border border-white/10 rounded-xl px-4 py-3 text-4xl font-black font-black focus:border-emerald-500 transition-all outline-none"
+ value={testConfig.department}
+ onChange={(e) => setTestConfig({...testConfig, department: e.target.value})}
+ >
+ <option value="CSE">Computer Science</option>
+ <option value="ECE">Electronics (ECE)</option>
+ <option value="IT">Info Tech</option>
+ <option value="MECH">Mechanical</option>
+ </select>
+ </div>
+ </div>
+
+ <button 
+ onClick={handleCreateAndAssign}
+ disabled={isAssigning}
+ className="w-full h-14 flex items-center justify-center gap-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-2xl transition-all font-black uppercase tracking-widest text-4xl font-black font-black shadow-lg shadow-emerald-500/20 disabled:opacity-50"
+ >
+ {isAssigning ? <Loader2 className="w-5 h-5 animate-spin" /> : <Target className="w-5 h-5" />}
+ Execute Live Assignment
+ </button>
+ </div>
+ )}
+
+ {/* Suggestions List */}
+ {msg.role === "ai" && msg.suggestions && msg.suggestions.length > 0 && (
+ <div className="flex flex-wrap gap-2 pt-2">
+ {msg.suggestions.map((s, idx) => (
+ <button 
+ key={idx}
+ onClick={() => handleSend(s)}
+ className="px-4 py-2 bg-emerald-500/5 hover:bg-emerald-500/10 border border-emerald-500/20 hover:border-emerald-500/40 rounded-full text-4xl font-black font-black font-black text-emerald-400 transition-all active:scale-95"
+ >
+ {s}
+ </button>
+ ))}
+ </div>
+ )}
+ </div>
+ </div>
+ </div>
+ ))}
+ {loading && (
+ <div className="flex justify-start">
+ <div className="flex gap-4 items-center pl-2">
+ <div className="w-12 h-12 rounded-2xl bg-emerald-950/40 border border-emerald-500/20 flex items-center justify-center animate-pulse">
+ <Brain size={22} className="text-emerald-500/40" />
+ </div>
+ <div className="flex gap-1.5">
+ {[0, 1, 2].map(i => (
+ <div key={i} className={`w-2 h-2 bg-emerald-500 rounded-full animate-bounce [animation-delay:${-0.3 + i * 0.15}s]`} />
+ ))}
+ </div>
+ </div>
+ </div>
+ )}
+ <div ref={chatEndRef} />
+ </div>
+
+ {/* Quick Suggestions - Moved to input area for better UX */}
+
+ {/* Input Area */}
+ <div className="p-8 bg-slate-900/40 backdrop-blur-3xl border-t border-white/5 space-y-6">
+ <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide no-scrollbar">
+ {[
+ "Generate 10 MCQs on DBMS Architecture",
+ "Top performers in ECE 3rd Year",
+ "Create a 5-question test on Python Loops",
+ "Evaluate pending submissions",
+ "Compare CSE vs IT attendance"
+ ].map((s, i) => (
+ <button 
+ key={i} 
+ onClick={() => handleSend(s)}
+ className="whitespace-nowrap px-6 py-2.5 bg-slate-950/50 border border-white/5 rounded-2xl text-4xl font-black font-black font-black text-slate-400 hover:text-white hover:border-white/20 transition-all shadow-sm"
+ >
+ {s}
+ </button>
+ ))}
+ </div>
+
+ <div className="relative group">
+ <div className="absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent opacity-0 group-focus-within:opacity-100 transition-opacity" />
+ <div className="flex items-center gap-4 bg-slate-950/80 rounded-[2.5rem] border-2 border-white/5 group-focus-within:border-emerald-500/50 p-3 pl-8 transition-all shadow-2xl backdrop-blur-xl">
+ <input
+ type="text"
+ className="flex-1 bg-transparent border-none focus:outline-none text-[15px] font-medium text-slate-100 placeholder:text-slate-600"
+ placeholder="Deploy AI agent... (e.g., 'Generate 10 MCQ for Java')"
+ value={input}
+ onChange={(e) => setInput(e.target.value)}
+ onKeyDown={(e) => e.key === "Enter" && handleSend()}
+ />
+ <button 
+ onClick={() => handleSend()}
+ className="w-16 h-16 bg-gradient-to-tr from-emerald-600 to-emerald-400 hover:from-emerald-500 hover:to-emerald-300 text-white rounded-full flex items-center justify-center transition-all shadow-xl shadow-emerald-900/20 active:scale-90"
+ >
+ <Send size={28} />
+ </button>
+ </div>
+ </div>
+ </div>
+ </div>
+ );
 }

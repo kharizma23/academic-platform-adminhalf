@@ -2,8 +2,9 @@ import { cachedFetch } from "@/lib/cache";
 
 const getFlaskUrl = () => {
     if (typeof window === "undefined") return "http://127.0.0.1:8000/api";
-    const h = window.location.hostname;
-    const host = h === "localhost" ? "127.0.0.1" : h;
+    const hostname = window.location.hostname;
+    const isLocal = hostname === "localhost" || hostname === "127.0.0.1";
+    const host = isLocal ? "127.0.0.1" : hostname;
     return `http://${host}:8000/api`;
 };
 

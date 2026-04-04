@@ -1,10 +1,8 @@
 import { cachedFetch } from "@/lib/cache";
 
 export const getApiUrl = (path: string) => {
-    if (typeof window === "undefined") return `http://127.0.0.1:8000${path}`;
-    const h = window.location.hostname;
-    const host = h === "localhost" ? "127.0.0.1" : h;
-    return `http://${host}:8000${path}`;
+    // Force 127.0.0.1 for institutional stability on Windows local environments
+    return `http://127.0.0.1:8000${path}`;
 };
 
 const authHeaders = (): Record<string, string> => {
@@ -58,9 +56,10 @@ export const fetchStudentInsight = (studentId: string) =>
     cachedFetch(getApiUrl(`/admin/predictive/student-insight/${studentId}`), { headers: authHeaders() }, MED);
 
 export const searchUsers = async (type: "student" | "staff", query: string) => {
-    // Search results are not cached (too dynamic)
     const endpoint = type === "student" ? "students" : "staff";
-    const url = getApiUrl(`/admin/${endpoint}/search?query=${encodeURIComponent(query)}`);
+    // Use the list endpoint with ?search= param (avoids path conflict with /{id} routes)
+    const searchParam = query.trim() ? `?search=${encodeURIComponent(query)}` : "";
+    const url = getApiUrl(`/admin/${endpoint}${searchParam}`);
     const res = await fetch(url, { headers: authHeaders() });
     if (!res.ok) return [];
     return res.json();

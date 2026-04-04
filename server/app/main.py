@@ -2,12 +2,14 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine, Base, SessionLocal
+from fastapi.staticfiles import StaticFiles
+import os
 from app.routers import (
     users, auth_router, ai, admin, staff, student, 
     department, subject, voice_auth, otp_auth, totp_auth, eye_auth, 
     high_achievers, faculty_analytics, placement_intelligence,
     academic_intelligence, skill_intel, career_prediction,
-    bridge, intervention
+    bridge, intervention, student_unified, analytics_v3, admin_modules
 )
 from app import models, auth as auth_utils
 import asyncio
@@ -30,10 +32,15 @@ def safe_init_db():
         pass
 
 # Configure CORS - Dynamic Institutional Bridge
-origins = ["*"]
+origins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://192.168.1.1:3000", # Common local IP variant
+    "http://10.247.69.28:3000"
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -41,19 +48,22 @@ app.add_middleware(
 
 @app.on_event("startup")
 async def startup_event():
+    print("--------------------------------------------------")
+    print("INSTITUTIONAL CORE ONLINE - SYSTEM SYNCHRONIZING")
+    print("--------------------------------------------------")
     logging.info("Institutional Engine Online. Synchronizing Administrative identity...")
     
     # Task Node: Non-blocking identity stabilization node
-    async def bootstrap_admin():
+    def bootstrap_admin_sync():
         # First ensure DB is ready - Surgical context call
-        await asyncio.to_thread(safe_init_db)
+        safe_init_db()
         
         db = SessionLocal()
         try:
             email = "adminkhariz@gmail.com"
             pwd = "Sudharaajan2302"
             # Surgical search for root administration node
-            u = await asyncio.to_thread(lambda: db.query(models.User).filter(models.User.email == email).first())
+            u = db.query(models.User).filter(models.User.email == email).first()
             if not u:
                 logging.warning(f"Administrative Node Not Found. Initializing Root Access: {email}")
                 u = models.User(
@@ -69,7 +79,7 @@ async def startup_event():
                 u.role = models.UserRole.ADMIN
                 u.is_active = True
                 
-            await asyncio.to_thread(db.commit)
+            db.commit()
             logging.info("Administrative Node Successfully Synchronized.")
             
             # --- Institutional Data Seed Protocol: Eliminating 0 Data Nodes ---
@@ -90,7 +100,7 @@ async def startup_event():
 
                 # 3. High-Density Student Synthesis (80 nodes for realistic charts)
                 depts = ["CSE", "ECE", "AIML", "MECH"]
-                for i in range(80):
+                for i in range(200):
                     s_name = f"Student {i+1}"
                     s_email = f"student{i}@gmail.com"
                     s_user = models.User(email=s_email, full_name=s_name, role=models.UserRole.STUDENT, hashed_password=auth_utils.get_password_hash(pwd))
@@ -101,7 +111,7 @@ async def startup_event():
                     
                     s_profile = models.Student(
                         user_id=s_user.id, roll_number=f"737622-S{i:03d}", 
-                        department=random.choice(depts), year=3, 
+                        department=random.choice(depts), year=random.randint(1, 4), 
                         current_cgpa=cgpa, growth_index=round(random.uniform(1.1, 1.8), 2),
                         academic_dna_score=round(random.uniform(60, 95), 1),
                         career_readiness_score=round(random.uniform(40, 90), 1),
@@ -110,20 +120,21 @@ async def startup_event():
                     db.add(s_profile); db.flush()
                     
                     # 4. Academic Record Synthesis (Fueling Subject Intelligence)
-                    db.add(models.AcademicRecord(student_id=s_profile.id, subject="DSA", internal_marks=random.randint(15, 20), external_marks=random.randint(30, 80)))
-                    db.add(models.AcademicRecord(student_id=s_profile.id, subject="DBMS", internal_marks=random.randint(12, 18), external_marks=random.randint(40, 75)))
+                    db.add(models.AcademicRecord(student_id=s_profile.id, semester=3, subject="DSA", internal_marks=random.randint(15, 20), external_marks=random.randint(30, 80)))
+                    db.add(models.AcademicRecord(student_id=s_profile.id, semester=4, subject="DBMS", internal_marks=random.randint(12, 18), external_marks=random.randint(40, 75)))
                     
                 db.commit()
-                logging.info("Institutional Synthesis Complete. 80 Academic Nodes Activated.")
+                logging.info("Institutional Synthesis Complete. 200 Academic Nodes Activated.")
             
         except Exception as e:
-            await asyncio.to_thread(db.rollback)
+            db.rollback()
             logging.error(f"Synchronization Latency Detected: {str(e)}")
         finally:
-            await asyncio.to_thread(db.close)
+            db.close()
 
-    # Initialize background synchronization bridge
-    asyncio.create_task(bootstrap_admin())
+    # Initialize background synchronization bridge via non-async thread loop
+    import threading
+    threading.Thread(target=bootstrap_admin_sync).start()
 
 app.include_router(auth_router.router)
 app.include_router(users.router)
@@ -145,6 +156,14 @@ app.include_router(skill_intel.router)
 app.include_router(career_prediction.router)
 app.include_router(bridge.router)
 app.include_router(intervention.router)
+app.include_router(student_unified.router)
+app.include_router(analytics_v3.router)
+app.include_router(admin_modules.router)
+
+# Mount Institutional Upload Repository
+if not os.path.exists("static/uploads"):
+    os.makedirs("static/uploads", exist_ok=True)
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.get("/")
 def read_root():

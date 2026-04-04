@@ -76,11 +76,13 @@ class Intervention(db.Model):
 class AITest(db.Model):
     __tablename__ = "ai_tests"
     id = db.Column(db.String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    title = db.Column(db.String)
     subject = db.Column(db.String)
     topic = db.Column(db.String)
     department = db.Column(db.String)
     year = db.Column(db.Integer)
     questions = db.Column(db.JSON)  # Stores list of question dicts
+    total_marks = db.Column(db.Integer, default=100)
     created_by = db.Column(db.String, db.ForeignKey("users.id"))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
@@ -90,7 +92,9 @@ class AITestSubmission(db.Model):
     test_id = db.Column(db.String, db.ForeignKey("ai_tests.id"))
     student_id = db.Column(db.String, db.ForeignKey("students_v2.id"))
     answers = db.Column(db.JSON)  # Stores student answers
-    score = db.Column(db.Float)
+    score = db.Column(db.Float, default=0.0)
+    marks = db.Column(db.Float, default=0.0) # alias for score
+    status = db.Column(db.String, default="Pending") # Pending / Submitted / Evaluated
     ai_feedback = db.Column(db.Text)
     submitted_at = db.Column(db.DateTime, default=datetime.utcnow)
 

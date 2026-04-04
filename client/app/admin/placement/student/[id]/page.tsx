@@ -82,7 +82,7 @@ export default function StudentPlacementDetailPage() {
                 <ArrowLeft className="h-4 w-4" /> Return to Matrix
             </button>
             <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
-                <h1 className="text-3xl font-black text-slate-900 tracking-tight uppercase leading-none">
+                <h1 className="text-3xl font-black text-slate-900  uppercase leading-none">
                     {student.name}
                 </h1>
                 <div className="flex flex-wrap items-center gap-2 mt-4">
@@ -146,13 +146,13 @@ export default function StudentPlacementDetailPage() {
                 {activeTab === "analysis" && (
                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                         <div className="lg:col-span-8 space-y-4">
-                            <h3 className="text-xl font-black text-slate-800 flex items-center gap-3 uppercase tracking-tight">
+                            <h3 className="text-xl font-black text-slate-800 flex items-center gap-3 uppercase ">
                                 <Zap className="h-5 w-5 text-amber-500" /> AI Insights
                             </h3>
                             {student.training_recommendations.map((rec, idx) => (
                                 <div key={idx} className="p-4 bg-slate-50 rounded-xl border border-slate-100 flex items-center gap-4 text-xs font-bold text-slate-600 group hover:border-indigo-200 transition-colors">
                                     <div className="h-8 w-8 bg-white rounded-lg flex items-center justify-center font-black text-xs text-indigo-500 border border-slate-100 shrink-0 shadow-sm">{idx + 1}</div>
-                                    <p className="uppercase tracking-tight leading-relaxed">{rec}</p>
+                                    <p className="uppercase  leading-relaxed">{rec}</p>
                                 </div>
                             ))}
                         </div>
@@ -170,7 +170,7 @@ export default function StudentPlacementDetailPage() {
                         {student.eligible_companies.map((comp, idx) => (
                             <div key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-100 hover:border-indigo-200 transition-all flex flex-col justify-between">
                                 <div className="flex justify-between items-start mb-4">
-                                    <p className="text-sm font-black text-slate-800 uppercase tracking-tight">{comp.company}</p>
+                                    <p className="text-sm font-black text-slate-800 uppercase ">{comp.company}</p>
                                     <Briefcase className="h-4 w-4 text-slate-300" />
                                 </div>
                                 <div className="flex justify-between text-center pb-4 border-b border-slate-200 mb-4">
@@ -223,7 +223,7 @@ function MetricBox({ label, value, icon: Icon, color }: any) {
             </div>
             <div>
                 <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">{label}</p>
-                <p className={`text-base font-black ${color} tracking-tight leading-none`}>{value}</p>
+                <p className={`text-base font-black ${color}  leading-none`}>{value}</p>
             </div>
         </div>
     );

@@ -19,6 +19,7 @@ class User(UserBase):
     full_name: Optional[str] = None
     institutional_email: Optional[str] = None
     plain_password: Optional[str] = None
+    avatar_url: Optional[str] = None
 
     class Config:
         from_attributes = True
@@ -26,6 +27,7 @@ class User(UserBase):
 class StudentBase(BaseModel):
     department: Optional[str] = None
     year: Optional[int] = None
+    section: Optional[str] = None
     previous_school: Optional[str] = None
 
 class StudentCreate(StudentBase):
@@ -48,13 +50,55 @@ class Student(StudentBase):
     parent_phone: Optional[str] = None
     personal_phone: Optional[str] = None
     personal_email: Optional[str] = None
+    alternate_email: Optional[str] = None
     previous_school: Optional[str] = None
+    gender: Optional[str] = None
     current_cgpa: float
     academic_dna_score: float
     growth_index: float
     risk_level: str
     career_readiness_score: float
-    weakness: Optional[str] = None # Added for Targeted Assessments
+    weakness: Optional[str] = None
+    admin_notes: Optional[str] = None # Tactical node for admin remarks
+    # --- Deep Profiling Fields (Intelligence Dashboard) ---
+    school_11th: Optional[str] = None
+    school_12th: Optional[str] = None
+    area_of_interest: Optional[str] = None
+    cgpa_trend: Optional[List[float]] = None
+    ai_suggestion: Optional[str] = None
+    faculty_feedback: Optional[str] = None
+    placement_analysis: Optional[str] = None
+    weak_areas: Optional[str] = None
+    
+    # --- New Intelligence Fields ---
+    father_name: Optional[str] = None
+    father_phone: Optional[str] = None
+    mother_name: Optional[str] = None
+    mother_phone: Optional[str] = None
+    location: Optional[str] = None
+    backlog_details: Optional[str] = None
+    risk_reason: Optional[str] = None
+    attendance_percentage: float = 85.0
+    xp_points: int = 0
+    streak_count: int = 0
+    coding_score: float = 75.0
+    aptitude_score: float = 80.0
+    communication_score: float = 85.0
+    eligible_companies: List[str] = ["Google", "Amazon", "Zoho", "Freshworks"]
+    
+    # Documents
+    resume_url: Optional[str] = None
+    certificates: Optional[str] = None
+    
+    # Notifications
+    notifications_test: bool = True
+    notifications_placement: bool = True
+    notifications_ai: bool = True
+    
+    # Status
+    last_login: Optional[datetime] = None
+    login_device: Optional[str] = None
+    is_first_login: bool = True
 
     class Config:
         from_attributes = True
@@ -140,6 +184,20 @@ class TodoBase(BaseModel):
     status: str = "Not Started"
     difficulty: str = "Medium"
     due_date: Optional[datetime] = None # Support both datetime objects and ISO strings
+
+class ProfileUpdate(BaseModel):
+    phone_number: Optional[str] = None
+    personal_email: Optional[str] = None
+    alternate_email: Optional[str] = None
+    location: Optional[str] = None
+    notifications_test: Optional[bool] = None
+    notifications_placement: Optional[bool] = None
+    notifications_ai: Optional[bool] = None
+    avatar_url: Optional[str] = None
+
+class PasswordChange(BaseModel):
+    old_password: str
+    new_password: str
 
 class TodoCreate(TodoBase):
     pass
@@ -236,6 +294,7 @@ class Staff(StaffBase):
     user_id: str
     staff_id: Optional[str] = None
     name: Optional[str] = None
+    user: Optional['User'] = None  # Include for credentials in list view
 
     class Config:
         from_attributes = True
@@ -243,6 +302,12 @@ class Staff(StaffBase):
 
 class StaffDetail(Staff):
     user: User
+    teaching_impact_score: float = 0.0
+    improvement_index: float = 0.0
+    difficulty_handling: float = 0.0
+    feedback_sentiment: str = "Neutral"
+    impact_trends: List[float] = [] # Monthly tracking
+    ai_pedagogical_suggestion: Optional[str] = None
 
 # --- Advanced Dashboard Analytics ---
 
@@ -517,3 +582,111 @@ class StudentPredictionInsight(BaseModel):
     subject_skills: List[SubjectSkill]
     academic_activities: List[AcademicActivity]
     rank_probability: float
+
+# --- MODULE 1: FEEDBACK ANALYTICS ---
+class SentimentScore(BaseModel):
+    positive: float
+    neutral: float
+    negative: float
+
+class FacultyRating(BaseModel):
+    name: str
+    rating: float
+    feedback_count: int
+
+class FeedbackTrend(BaseModel):
+    month: str
+    rating: float
+
+class ActionRecommendation(BaseModel):
+    category: str
+    suggestion: str
+    priority: str # High, Medium, Low
+
+class FeedbackAnalytics(BaseModel):
+    total_feedbacks: int
+    avg_rating: float
+    sentiment: SentimentScore
+    faculty_ratings: List[FacultyRating]
+    trends: List[FeedbackTrend]
+    ai_recommendations: List[ActionRecommendation]
+
+# --- MODULE 2: WEEKLY REPORTS ---
+class WeeklyReportSummary(BaseModel):
+    week_number: int
+    start_date: str
+    end_date: str
+    academic_performance: float
+    attendance_rate: float
+    syllabus_completion: float
+    ai_summary: str
+    performance_vs_last_week: float # Delta
+
+class WeeklyReportData(BaseModel):
+    reports: List[WeeklyReportSummary]
+    department_stats: List[dict] # Simplified for now
+
+# --- MODULE 3: ATTENDANCE INTELLIGENCE ---
+class StudentAttendance(BaseModel):
+    id: str
+    name: str
+    percentage: float
+    status: str # "Stable", "Warning", "Critical"
+
+class AttendanceHeatmap(BaseModel):
+    subject: str
+    attendance: float
+
+class AttendancePrediction(BaseModel):
+    student_id: str
+    predicted_drop_percent: float
+    risk_level: str
+
+class AttendanceIntelligence(BaseModel):
+    overall_percentage: float
+    high_risk_count: int
+    heatmap: List[AttendanceHeatmap]
+    predictions: List[AttendancePrediction]
+    student_list: List[StudentAttendance]
+
+# --- MODULE 4: COURSE MANAGEMENT ---
+class CourseProgress(BaseModel):
+    course_name: str
+    faculty_name: str
+    progress: float
+    resources_count: int
+    ai_optimization: str
+
+# --- MODULE 5: TEST ASSESSMENT ---
+class TestResult(BaseModel):
+    test_id: str
+    title: str
+    avg_score: float
+    submissions_count: int
+    total_students: int
+
+# --- MODULES 6-9: AI Alerts, Alumni, Industry Trends, Learning Path ---
+class AIAlert(BaseModel):
+    id: str
+    type: str # Risk, Anomaly, Accomplishment
+    message: str
+    severity: str
+    timestamp: str
+
+class AlumniMetric(BaseModel):
+    total_alumni: int
+    placed_percent: float
+    mentorship_ready: int
+    engagement_score: float
+
+class IndustryTrend(BaseModel):
+    skill: str
+    demand: str
+    salary_avg: str
+    requirement: str
+
+class LearningPathNode(BaseModel):
+    goal: str
+    steps: List[str]
+    progress: float
+    certificates: List[str]

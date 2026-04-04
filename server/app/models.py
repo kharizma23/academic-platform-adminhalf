@@ -28,6 +28,7 @@ class User(Base):
     totp_secret = Column(String, nullable=True)
     has_eye_enrolled = Column(Boolean, default=False)
     has_voice_enrolled = Column(Boolean, default=False)
+    avatar_url = Column(String, nullable=True) # Added for profile photo
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     student_profile = relationship("Student", back_populates="user", uselist=False)
@@ -55,8 +56,39 @@ class Student(Base):
     career_readiness_score = Column(Float, default=0.0)
     
     # Gamification & Progress
+    section = Column(String, nullable=True) # A, B, C etc.
+    gender = Column(String, nullable=True) # 'Male' or 'Female'
+    father_name = Column(String, nullable=True)
+    father_phone = Column(String, nullable=True) # Added for individual contact
+    mother_name = Column(String, nullable=True)
+    mother_phone = Column(String, nullable=True) # Added for individual contact
+    location = Column(String, nullable=True) # Added for geographical tracking
+    alternate_email = Column(String, nullable=True)
+    admin_notes = Column(String, nullable=True) # Tactical node for admin remarks
+    
+    # Skills %
+    coding_score = Column(Float, default=0.0)
+    aptitude_score = Column(Float, default=0.0)
+    communication_score = Column(Float, default=0.0)
+    attendance_percentage = Column(Float, default=0.0)
+    
+    # Documents
+    resume_url = Column(String, nullable=True)
+    certificates = Column(String, nullable=True) # JSON or Comma separated URLs
+    
+    # Notification Settings
+    notifications_test = Column(Boolean, default=True)
+    notifications_placement = Column(Boolean, default=True)
+    notifications_ai = Column(Boolean, default=True)
+    
+    # Account Settings
+    last_login = Column(DateTime, nullable=True)
+    login_device = Column(String, nullable=True)
+    is_first_login = Column(Boolean, default=True)
+
     xp_points = Column(Integer, default=0)
     streak_count = Column(Integer, default=0)
+    growth_index = Column(Float, default=1.5)
     last_completion_date = Column(DateTime, nullable=True)
 
     user = relationship("User", back_populates="student_profile")
@@ -275,3 +307,26 @@ class Intervention(Base):
     progress = Column(Integer, default=0)
     created_at = Column(DateTime, default=datetime.utcnow)
     priority = Column(String) # Urgent, High, Normal
+
+class AIAssessment(Base):
+    __tablename__ = "ai_assessments"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    title = Column(String, nullable=False)
+    subject = Column(String, nullable=False)
+    topic = Column(String, nullable=True)
+    difficulty = Column(String, default="Medium")
+    duration = Column(String, default="30m")
+    status = Column(String, default="Assigned") # Assigned, Completed
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    questions = relationship("AIAssessmentQuestion", back_populates="assessment")
+
+class AIAssessmentQuestion(Base):
+    __tablename__ = "ai_assessment_questions"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    assessment_id = Column(String, ForeignKey("ai_assessments.id"))
+    question_text = Column(String, nullable=False)
+    options = Column(String, nullable=False) # JSON string
+    correct_answer = Column(String, nullable=False)
+    
+    assessment = relationship("AIAssessment", back_populates="questions")

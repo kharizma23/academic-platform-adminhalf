@@ -21,3 +21,4 @@ pyotp
 python-decouple
 qrcode
 Pillow
+google-generativeai
